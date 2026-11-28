@@ -6,3 +6,4 @@ dist/
 .env.local
 __pycache__/
 *.pyc
+research/macro-5yr-outlook/tools/out/
