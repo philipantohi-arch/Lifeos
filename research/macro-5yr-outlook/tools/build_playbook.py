@@ -31,7 +31,10 @@ pay_rows = "".join(f"<tr><td>{esc(r['label'])}</td><td class='c'>{r['cost']:.2f}
 plan_rows = "".join(f"<tr><td>{esc(p['t1'])} ({100*p['f1']:.0f}%) → {esc(p['t2'])} ({100*p['f2']:.0f}%)</td><td class='c'><b>{100*p['p_target']:.1f}%</b></td><td class='c'>${p['median']:,.0f}</td><td class='c'>{100*p['p_lose_half']:.0f}%</td><td class='c'>{100*p['p_ruin90']:.0f}%</td></tr>" for p in plans)
 led_rows = "".join(f"<tr><td><b>{esc(l.entity)}</b></td><td class='c'><b>{l.hertz_score}</b></td><td>{esc(l.due)}</td><td>{esc(l.missed)}</td><td>{esc(l.forbearance)} → <b>{esc(l.expiry)}</b></td><td>{esc(l.consequence)}</td><td>{esc(l.put_market)}</td><td>{esc(l.next_check)}</td></tr>" for l in sorted(ll.LEDGER, key=lambda x: -x.hertz_score))
 protocol = ll.render().split("## Search protocol — where the dates live (run weekly)")[1].strip()
-proto_html = "".join((f"<li>{esc(re.sub(r'^\\d+\\.\\s*', '', p))}</li>" if re.match(r"^\d+\.", p) else f"<p>{esc(p)}</p>") for p in protocol.split("\n") if p.strip())
+_num = re.compile(r"^\d+\.\s*")
+def _proto_item(p):
+    return f"<li>{esc(_num.sub('', p))}</li>" if _num.match(p) else f"<p>{esc(p)}</p>"
+proto_html = "".join(_proto_item(p) for p in protocol.split("\n") if p.strip())
 
 DOC = f"""<!doctype html><html><head><meta charset="utf-8"><title>BDCR Capitalization Playbook</title><style>{CSS}</style></head><body>
 <div class="cover"><div>
