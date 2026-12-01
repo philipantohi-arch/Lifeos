@@ -113,7 +113,8 @@ def cmd_scan(args) -> int:
     client = _client(args)
     markets = candidate_markets(client, limit=args.markets, max_days=args.max_days,
                                 min_liquidity=args.min_liquidity, min_volume24h=args.min_volume,
-                                include_live=args.live, market_type=args.type)
+                                include_live=args.live, market_type=args.type,
+                                leagues=[x for x in (args.league or "").split(",") if x] or None)
     print(f"{len(markets)} candidate markets")
     results, cfg = _analyses(args, client, markets)
     picks, groups = [], set()
@@ -251,6 +252,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--type", choices=["moneyline", "spreads", "totals"],
                    help="only this kind of sports market (e.g. spreads = against the spread)")
     p.add_argument("--min-volume", type=float, default=5000, help="minimum 24h volume in USD")
+    p.add_argument("--league", help="comma list, e.g. nba,cbb (also nfl, cfb, nhl): scan every market in "
+                                    "these leagues, not just the top-volume feed")
     p.add_argument("--allow-correlated", action="store_true",
                    help="allow several picks on the same event / underlying asset")
     p.add_argument("--json", help="write picks to this JSON file")

@@ -30,7 +30,7 @@ import math
 import time
 from dataclasses import asdict, dataclass, field
 
-from .api import Client, parse_json_field
+from .api import GAMMA, Client, parse_json_field
 from .calibration import Calibrator, _ts, expit, logit
 from .publicbets import sportsbook_splits
 from .wallets import WalletSkill
@@ -455,18 +455,53 @@ def analyze_market(client: Client, m: dict, roster: dict[str, WalletSkill], cal:
     return a
 
 
+# --league shorthand -> Polymarket event tag slug
+LEAGUE_TAGS = {"nba": "nba", "cbb": "ncaa-basketball", "ncaab": "ncaa-basketball", "nfl": "nfl",
+               "cfb": "ncaa-football", "ncaaf": "ncaa-football", "nhl": "nhl", "mlb": "mlb", "wnba": "wnba"}
+
+
+def league_markets(client: Client, leagues: list[str], max_days: float) -> list[dict]:
+    """Every open market in these leagues' events. The volume-ranked /markets feed stops at 1,000
+    markets, which silently drops most college games and alternate spreads."""
+    from datetime import datetime, timezone
+    end_max = datetime.fromtimestamp(time.time() + (max_days + 1) * 86400, tz=timezone.utc).strftime("%Y-%m-%d")
+    out: list[dict] = []
+    for lg in leagues:
+        tag = LEAGUE_TAGS.get(lg.lower(), lg.lower())
+        for offset in range(0, 2000, 50):  # /events serves pages > 50 gzip-only; stay at 50
+            evs = client.get(GAMMA, "/events", {"tag_slug": tag, "closed": "false", "limit": 50,
+                                                "offset": offset, "end_date_max": end_max}, ttl=120)
+            for e in evs:
+                ref = {"slug": e.get("slug"), "title": e.get("title"), "tags": e.get("tags")}
+                for m in e.get("markets") or []:
+                    m.setdefault("events", [ref])
+                    out.append(m)
+            if len(evs) < 50:
+                break
+    return out
+
+
 def candidate_markets(client: Client, limit: int = 60, max_days: float = 45, min_liquidity: float = 5000,
                       min_volume24h: float = 5000, include_live: bool = False,
-                      market_type: str | None = None) -> list[dict]:
-    """market_type: Polymarket sportsMarketType to keep only, e.g. "spreads", "totals", "moneyline"."""
+                      market_type: str | None = None, leagues: list[str] | None = None) -> list[dict]:
+    """market_type: Polymarket sportsMarketType to keep only, e.g. "spreads", "totals", "moneyline".
+    leagues: e.g. ["nba", "cbb"] to scan every market in those leagues instead of the top-volume feed."""
     now = time.time()
     out, offset = [], 0
-    while len(out) < limit and offset < 1000:
-        batch = client.markets(closed=False, limit=100, offset=offset, order="volume24hr", ascending=False,
-                               include_tag="true")
-        if not batch:
-            break
-        offset += len(batch)
+    pool = None
+    if leagues:
+        pool = sorted(league_markets(client, leagues, max_days),
+                      key=lambda m: -float(m.get("volume24hr") or 0))
+    done = False
+    while len(out) < limit and not done and (pool is not None or offset < 1000):
+        if pool is not None:
+            batch, pool, done = pool, None, True  # league mode: this one pool is the whole universe
+        else:
+            batch = client.markets(closed=False, limit=100, offset=offset, order="volume24hr", ascending=False,
+                                   include_tag="true")
+            if not batch:
+                break
+            offset += len(batch)
         for m in batch:
             prices = [float(x) for x in parse_json_field(m.get("outcomePrices"))]
             end = _ts(m.get("endDate"))
