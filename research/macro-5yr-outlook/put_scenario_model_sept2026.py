@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
-Scenario-weighted put-strategy model v4 — inputs refreshed 2026-10-02 (S&P 7,726, 10Y 5.29%, 30Y 5.645%, VIX 15.52, MOVE 108, 2Y 4.84%, 3m 4.09%).
+Scenario-weighted put-strategy model v4 — inputs refreshed 2026-12-03 (S&P 7,408, 10Y 5.07%, 30Y 5.42%, VIX 18.4 after 35.9 on Nov 20, 2Y 4.86%, 3m 4.33%;
+NVDA 151 after a 47.5% drawdown, PLTR 184, MU ~720, ORCL ~105-109, HYG ~76.3, QQQ ~669, CRWV ~51; weights 24/19/23/18/11/5 (post-audit); tenors re-based: Mar-27 = 4m, Jun-27 = 7m, Dec-27 = 13m, Jun-28 = 19m, Dec-28 = 24m;
+crash-start windows re-based to a December-2026 origin; the '[B]' Burry-replica rows are retired because Burry exited his Nasdaq puts on Nov 20 and is 'almost entirely long').
+Prior refresh 2026-10-02 (S&P 7,726, 10Y 5.29%, 30Y 5.645%, VIX 15.52, MOVE 108, 2Y 4.84%, 3m 4.09%).
 Prior refresh 2026-09-28 (S&P 7,743, 10Y 5.17-5.23%, 30Y 5.56%, VIX 14.87).
 Prior refresh 2026-09-22 (S&P 7,776, 10Y 4.96%, VIX 14.25, 3m bill 4.17%).
 SPX 7,786 (record), VIX 14.25, SPX skew at 1-yr lows, r~4.0%.
@@ -34,16 +37,16 @@ class Und:
     crash_iv: float = 0.40
 
 U = {
- "SPX":  Und("SPX 7726", 0.0110, 1.00, 0.000, {4:.165,7:.18,10:.19,16:.20,22:.21}, crash_iv=.34),
- "QQQ":  Und("QQQ ~749", 0.005,  1.35, 0.010, {4:.225,7:.235,10:.24,16:.25,22:.255}, crash_iv=.42),
- "SOXX": Und("SOXX 589", 0.005,  1.80, 0.020, {4:.33,7:.33,10:.335,16:.34,22:.34}, crash_iv=.52),
- "NVDA": Und("NVDA 234", 0.000,  2.00, 0.045, {4:.40,7:.42,10:.43,16:.44,22:.45}, floor=.35, crash_iv=.72),
- "ORCL": Und("ORCL 138", 0.013,  1.70, 0.050, {4:.60,7:.58,10:.57,16:.56,22:.54}, floor=.40, crash_iv=.85),
- "PLTR": Und("PLTR ~169", 0.000,  2.20, 0.060, {4:.55,7:.56,10:.57,16:.58,22:.58}, floor=.30, crash_iv=.90),
- "CRWV": Und("CRWV 108", 0.000,  2.50, 0.090, {4:.80,7:.82,10:.84,16:.86,22:.88}, floor=.10, crash_iv=1.20),
- "HYG":  Und("HYG 76.9", 0.058,  0.35, 0.004, {4:.09,7:.10,10:.10,16:.11,22:.11}, exit_trig=.08, crash_iv=.22),
- "VRT":  Und("VRT 272",  0.001,  1.90, 0.050, {7:.55,10:.54,16:.52,22:.50}, floor=.45, crash_iv=.75),
- "DLR":  Und("DLR 191",  0.036,  0.90, 0.020, {7:.26,10:.26,16:.27,22:.27}, exit_trig=.18, crash_iv=.40),
+ "SPX":  Und("SPX 7408", 0.0110, 1.00, 0.000, {4:.19,7:.20,13:.21,19:.215,24:.22}, crash_iv=.34),
+ "QQQ":  Und("QQQ ~669", 0.005,  1.35, 0.010, {4:.25,7:.255,13:.26,19:.265,24:.27}, crash_iv=.42),
+ "SOXX": Und("SOXX ~450 (E)", 0.005, 1.80, 0.020, {4:.40,7:.40,13:.40,19:.40,24:.40}, crash_iv=.52),
+ "NVDA": Und("NVDA 151", 0.000,  2.00, 0.045, {4:.58,7:.56,13:.54,19:.52,24:.50}, floor=.45, crash_iv=.72),
+ "ORCL": Und("ORCL ~107", 0.013,  1.70, 0.050, {4:.72,7:.70,13:.66,19:.64,24:.62}, floor=.45, crash_iv=.85),
+ "PLTR": Und("PLTR 184", 0.000,  2.20, 0.060, {4:.62,7:.62,13:.62,19:.62,24:.62}, floor=.35, crash_iv=.90),
+ "CRWV": Und("CRWV ~51", 0.000,  2.50, 0.090, {4:.95,7:.95,13:.95,19:.95,24:.95}, floor=.10, crash_iv=1.20),
+ "HYG":  Und("HYG 76.3", 0.058,  0.35, 0.004, {4:.10,7:.105,13:.11,19:.115,24:.12}, exit_trig=.08, crash_iv=.22),
+ "VRT":  Und("VRT ~230 (E)",  0.001,  1.90, 0.050, {7:.60,13:.58,19:.56,24:.54}, floor=.45, crash_iv=.75),
+ "DLR":  Und("DLR ~175 (E)",  0.036,  0.90, 0.020, {7:.27,13:.27,19:.28,24:.28}, exit_trig=.18, crash_iv=.40),
 }
 
 @dataclass
@@ -54,18 +57,18 @@ class Sc:
 
 def scenarios(mode="base"):
     if mode == "base":       # post-adversarial map, Aug-2026 timing refresh
-        p = dict(mu=.26, rp=.20, ab=.18, sw=.19, es=.12, fr=.05)   # Oct 2 (Sep 28: .26/.19/.19/.19/.12/.05)
+        p = dict(mu=.24, rp=.19, ab=.23, sw=.18, es=.11, fr=.05)   # Dec 3, post-audit (draft .25/.17/.24/.18/.11/.05; Oct 2: .26/.20/.18/.19/.12/.05)
     elif mode == "bear":     # pre-adversarial synthesis weights
         p = dict(mu=.30, rp=.22, ab=.17, sw=.15, es=.13, fr=.03)
     elif mode == "benign":   # market-implied-ish: crash mass halved
         p = dict(mu=.45, rp=.12, ab=.10, sw=.06, es=.25, fr=.02)
     return [
         Sc("Muddle",     p['mu'], .004, .035, 0.0, (0,0), (0,0), (0,0), 0, .008, corr=(.65,.12,.30)),
-        Sc("Repression", p['rp'], .002, .040, 1.0, (5,13), (.20,.28), (4,7), .002, .012),
-        Sc("AI Bust",    p['ab'], .000, .045, 1.0, (5,14), (.35,.45), (5,9), .008, .010),
-        Sc("SecondWave", p['sw'], .000, .045, 1.0, (2,14), (.30,.40), (2,4), .006, .004),
+        Sc("Repression", p['rp'], .002, .040, 1.0, (3,11), (.20,.28), (4,7), .002, .012),   # windows re-based Dec 3 (origin Dec 2026; were 5-13 / 5-14 / 2-14 / 15-24 from Oct 2)
+        Sc("AI Bust",    p['ab'], .000, .045, 1.0, (3,12), (.35,.45), (5,9), .008, .010),
+        Sc("SecondWave", p['sw'], .000, .045, 1.0, (1,12), (.30,.40), (2,4), .006, .004),
         Sc("Escape",     p['es'], .009, .030, 0.0, (0,0), (0,0), (0,0), 0, 0, corr=(.5,.10,.15)),
-        Sc("Fracture",   p['fr'], -.001, .050, 1.0, (15,24), (.40,.55), (2,5), 0, .002),
+        Sc("Fracture",   p['fr'], -.001, .050, 1.0, (13,24), (.40,.55), (2,5), 0, .002),
     ]
 
 def index_path(sc):
@@ -154,38 +157,42 @@ def eval_st(st, scs, n=N_PATHS, use_exit=True):
                 cond={k:(sum(v)/len(v)/cost if v else 0) for k,v in scpay.items()})
 
 STRATS = [
-    # ---- Burry's actual disclosed book (replicas) ----
-    St("[B] PLTR Mar-27 p~105 (40% OTM)",   "PLTR", 7, .60, burry=True),
-    St("[B] PLTR Dec-26 p~105 (40% OTM)",   "PLTR", 4, .60, burry=True),
-    St("[B] NVDA Dec-26 p~105 (53% OTM)",   "NVDA", 4, .47, burry=True),
-    St("[B] NVDA Jun-27 p~105 (53% OTM)",   "NVDA", 10, .47, burry=True),
-    St("[B] QQQ Jun-27 p~655 (11% OTM)",    "QQQ", 10, .89, burry=True),
-    St("[B] SOXX Mar-27 p~425 (23% OTM)",   "SOXX", 7, .77, burry=True),
-    # ---- Mar-27 alternatives ----
-    St("SPX Mar-27 10% OTM",               "SPX", 7, .90),
-    St("SPX Mar-27 90/75 spread",          "SPX", 7, .90, .75),
-    St("ORCL Mar-27 85/60 spread",         "ORCL", 7, .85, .60),
-    # ---- Dec-27: the map-aligned tenor ----
-    St("SPX Dec-27 10% OTM",               "SPX", 16, .90),
-    St("SPX Dec-27 90/70 spread",          "SPX", 16, .90, .70),
-    St("QQQ Dec-27 10% OTM",               "QQQ", 16, .90),
-    St("QQQ Dec-27 90/65 spread",          "QQQ", 16, .90, .65),
-    St("SOXX Dec-27 85/55 spread",         "SOXX", 16, .85, .55),
-    St("NVDA Dec-27 80/45 spread",         "NVDA", 16, .80, .45),
-    St("ORCL Dec-27 15% OTM",              "ORCL", 16, .85),
-    St("ORCL Dec-27 85/55 spread",         "ORCL", 16, .85, .55),
-    St("PLTR Dec-27 25% OTM",              "PLTR", 16, .75),
-    St("CRWV Dec-27 70/25 spread",         "CRWV", 16, .70, .25),
-    St("VRT Dec-27 85/50 spread",          "VRT", 16, .85, .50),
-    St("DLR Dec-27 12% OTM",               "DLR", 16, .88),
-    St("HYG Dec-27 5% OTM",                "HYG", 16, .95),
-    St("HYG Dec-27 95/87 spread",          "HYG", 16, .95, .87),
-    # ---- Jun-28: max tenor ----
-    St("SPX Jun-28 10% OTM",               "SPX", 22, .90),
-    St("QQQ Jun-28 90/65 spread",          "QQQ", 22, .90, .65),
-    St("SOXX Jun-28 85/55 spread",         "SOXX", 22, .85, .55),
-    St("ORCL Jun-28 85/55 spread",         "ORCL", 22, .85, .55),
-    St("HYG Jun-28 95/85 spread",          "HYG", 22, .95, .85),
+    # ---- Mar-27 (4m): the near sleeve ----
+    St("SPX Mar-27 10% OTM",               "SPX", 4, .90),
+    St("SPX Mar-27 90/75 spread",          "SPX", 4, .90, .75),
+    St("QQQ Mar-27 10% OTM",               "QQQ", 4, .90),
+    St("NVDA Mar-27 30% OTM (p~105)",      "NVDA", 4, .70),
+    # ---- Jun-27 (7m) ----
+    St("SPX Jun-27 10% OTM",               "SPX", 7, .90),
+    St("SPX Jun-27 90/75 spread",          "SPX", 7, .90, .75),
+    St("QQQ Jun-27 10% OTM",               "QQQ", 7, .90),
+    St("SOXX Jun-27 85/60 spread",         "SOXX", 7, .85, .60),
+    St("NVDA Jun-27 30% OTM (p~105)",      "NVDA", 7, .70),
+    St("ORCL Jun-27 85/60 spread",         "ORCL", 7, .85, .60),
+    # ---- Dec-27 (13m): the map-aligned tenor ----
+    St("SPX Dec-27 10% OTM",               "SPX", 13, .90),
+    St("SPX Dec-27 90/70 spread",          "SPX", 13, .90, .70),
+    St("QQQ Dec-27 10% OTM",               "QQQ", 13, .90),
+    St("QQQ Dec-27 90/65 spread",          "QQQ", 13, .90, .65),
+    St("SOXX Dec-27 85/55 spread",         "SOXX", 13, .85, .55),
+    St("NVDA Dec-27 80/45 spread",         "NVDA", 13, .80, .45),
+    St("ORCL Dec-27 15% OTM",              "ORCL", 13, .85),
+    St("ORCL Dec-27 85/55 spread",         "ORCL", 13, .85, .55),
+    St("PLTR Dec-27 25% OTM",              "PLTR", 13, .75),
+    St("CRWV Dec-27 70/25 spread",         "CRWV", 13, .70, .25),
+    St("VRT Dec-27 85/50 spread",          "VRT", 13, .85, .50),
+    St("DLR Dec-27 12% OTM",               "DLR", 13, .88),
+    St("HYG Dec-27 5% OTM",                "HYG", 13, .95),
+    St("HYG Dec-27 95/87 spread",          "HYG", 13, .95, .87),
+    # ---- Jun-28 (19m) ----
+    St("SPX Jun-28 10% OTM",               "SPX", 19, .90),
+    St("QQQ Jun-28 90/65 spread",          "QQQ", 19, .90, .65),
+    St("SOXX Jun-28 85/55 spread",         "SOXX", 19, .85, .55),
+    St("ORCL Jun-28 85/55 spread",         "ORCL", 19, .85, .55),
+    St("HYG Jun-28 95/85 spread",          "HYG", 19, .95, .85),
+    # ---- Dec-28 (24m): max tenor ----
+    St("SPX Dec-28 10% OTM",               "SPX", 24, .90),
+    St("QQQ Dec-28 90/65 spread",          "QQQ", 24, .90, .65),
 ]
 
 def run(mode="base", use_exit=True, tag=""):
@@ -200,5 +207,5 @@ def run(mode="base", use_exit=True, tag=""):
         print(f"{mark}{r['label']:<35}{r['cost']:>6.2f}%{r['ev']:>6.2f}{r['pz']:>5.0%}{r['p3']:>6.0%}{r['p10']:>7.0%}  {cs}")
 
 if __name__ == "__main__":
-    run("base", True, "OCT-2: weights per scenarios(), exit rule on")
-    run("base", False, "OCT-2: hold-to-expiry")
+    run("base", True, "DEC-3: weights per scenarios(), exit rule on")
+    run("base", False, "DEC-3: hold-to-expiry")

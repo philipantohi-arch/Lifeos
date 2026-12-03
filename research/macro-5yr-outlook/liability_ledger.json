@@ -8,75 +8,99 @@
   "put_market": "HTZ listed puts, liquid; IV >150% after Apr 27 (the trade was cheapest BEFORE the missed payment was public)"
  },
  {
-  "entity": "America's Car-Mart (CRMT)",
-  "score": 8,
-  "expiry": "2026-10-08 (fifth extension; was Oct 1)",
-  "due": "covenant/waiver dates Sep 4 -> Sep 11 -> Sep 25 -> Oct 1 (V)",
-  "next_check": "Oct 8: sixth waiver or default notice (weekly waivers are now the pattern; Hertz's lenders also extended before they stopped)",
-  "put_market": "CRMT listed options exist but are THIN (small cap); expect wide spreads and IV >100%; shares already reflect distress -> asymmetric only if a filing is not fully priced (NF: quotes)"
+  "entity": "America's Car-Mart (CRMT) \u2014 RESOLVED: filed Nov 24, 2026",
+  "score": 9,
+  "expiry": "2026-11-22 (final; petition Nov 24)",
+  "due": "rolling waiver expiries Sep 4 -> Sep 11 -> Sep 25 -> Oct 1 -> Oct 8 -> Oct 15 -> Oct 22 -> Nov 4 -> Nov 12 -> Nov 16 -> Nov 18 -> Nov 22 (V)",
+  "next_check": "Dec 7 bid-protection hearing; Dec 17 bid deadline; Dec 22 auction; Dec 29 combined sale/plan hearing; ABS trust reports (any servicer-termination or early-amortization notice = the contagion signal, NF so far)",
+  "put_market": "options now dead (delisted). CALIBRATION: the equity was $4-6 at the sixth extension (Oct 8) and ~$0.18 after the petition -- the pattern paid, but through the EQUITY (short/puts thin), exactly as the Sep-28 entry warned"
+ },
+ {
+  "entity": "Optimum / CSC Holdings (OPTU, ex-Altice USA) \u2014 NEW",
+  "score": 9,
+  "expiry": "~2026-12-16 (first grace expiry, E); ~2026-12-31 (second)",
+  "due": "2026-11-16 and 2026-12-01 (R)",
+  "next_check": "Dec 16 (first grace expiry): payment, forbearance agreement (8-K Item 1.01) or Item 2.04 acceleration notice",
+  "put_market": "OPTU listed puts exist (legacy Altice USA chain) but the equity is already a stub -- the Hertz edge is in the dated grace expiry, not in the direction; the cleanest expression is the bonds, which retail cannot short"
  },
  {
   "entity": "Oracle \u2014 Project Jupiter (New Mexico, OpenAI capacity)",
   "score": 8,
-  "expiry": "NF \u2014 the lease/loan documents' cure period and the lenders' waiver expiry are the dates to find (EDGAR exhibit or Bloomberg)",
-  "due": "rent commencement tied to construction milestones; gas-pipeline slip to Feb 2027 (V)",
-  "next_check": "Oracle AI World / investor day (mid-Oct, date NF); any 8-K Item 1.01/2.04; Jupiter loan quotes; Blue Owl BDC Q3 marks",
-  "put_market": "ORCL listed puts, deep and liquid; 30d IV ~60-70 (V, Sep); Dec-27 15%-OTM costs ~14% of spot in the model; spreads (85/55) ~10%. OWL (Blue Owl) puts liquid, lower IV. Also: project-loan marks are the leading indicator (not tradable)"
+  "expiry": "NF \u2014 the lease/loan documents' cure period and the lenders' waiver expiry remain the dates to find; FQ2 FY27 (~Dec 14, unconfirmed) is the next disclosure point",
+  "due": "rent commencement tied to 2028 power; force-majeure deferral up to ~1,095 days possible (R)",
+  "next_check": "~Dec 14 Oracle FQ2 (RPO, uncommenced leases, guarantees, Jupiter language); any 8-K; Jupiter loan quotes; Blue Owl Q4 marks (Feb)",
+  "put_market": "ORCL listed puts, deep and liquid; IV ~65-75 (E) after a 65% drawdown from the peak -- the Dec-27 15%-OTM costs ~14% of spot in the model and the Jun-27 85/60 spread ~6%; OWL (Blue Owl) puts liquid, lower IV"
+ },
+ {
+  "entity": "Non-traded BDCs / private-credit funds (BCRED, OBDC, HLEND, ADS, ASIF, OTIC, OCIC)",
+  "score": 8,
+  "expiry": "2027-01-01 (second gate wave); results disclosed in the first two weeks of January",
+  "due": "Jan 1, 2027 (Q4 windows; OCIC tender filed Nov 25, OTIC December, Cliffwater closed Dec 1); then Apr 1",
+  "next_check": "Jan 1-15: OTIC/OCIC/BCRED/HLEND/ADS Q4 tender results (requests vs 5%); any NEW gate or cap cut; Fitch December default print (~Dec 16); Q4 BDC marks (Feb)",
+  "put_market": "listed proxies: OWL (~$9, -34% in the window; the most concentrated node), ARCC, OBDC, BXSL, KKR/APO/BX. Puts liquid on the managers; IV moderate (35-50, E)"
+ },
+ {
+  "entity": "US Treasury \u2014 long-end clearing (not a default; a forced-action clock)",
+  "score": 7,
+  "expiry": "2027-02-03 (next refunding; the next chance to change coupon sizes)",
+  "due": "Dec 8-9 (FOMC +25bp ~95% priced); Dec 9 (buyback op); Dec 11 (CR expiry; shutdown ~20% priced); Feb 3, 2027 (QRA)",
+  "next_check": "Dec 9 FOMC statement/dots/balance-sheet language and the 20-30Y op; Dec 11 CR; Dec 17 Oct TIC; Feb 3 QRA sizes",
+  "put_market": "TLT/TBT and long-bond futures options: liquid; index puts (SPX/XSP) for the equity transmission"
  },
  {
   "entity": "OpenAI (private) \u2014 via ORCL / SoftBank / MSFT / NVDA / CRWV",
-  "score": 6,
-  "expiry": "2027 round; contract milestones NF",
-  "due": "2026-10-01 (SoftBank tranche); 2027 mega-round (>$1.2T ask, V); 2028 cash exhaustion (V)",
-  "next_check": "Oct 1 wire confirmation; Q4 round talk; Oracle RPO disclosure Dec",
-  "put_market": "no direct puts; ORCL (largest single dependency), SoftBank 9984 JP (US retail access limited), CRWV, NVDA (least sensitive)"
+  "score": 7,
+  "expiry": "NF \u2014 the round's final close; Oracle FQ2 (~Dec 14) and SoftBank Q3 (Feb 2027) are the disclosure points",
+  "due": "round close: SLIPPED (no date); IPO pushed to H1 2027 (R)",
+  "next_check": "FT/Bloomberg on the round close; Oracle FQ2; any compute-contract amendment; Anthropic (ANT $118, +42% from IPO) as the comparable the round is priced against",
+  "put_market": "no direct puts; ORCL (largest single dependency; CDS 356), SoftBank 9984 JP (US access limited), CRWV ($51; bonds ~16%), NVDA (least sensitive; DSO 63.7 days = the vendor-finance tell)"
  },
  {
   "entity": "CoreWeave (CRWV) \u2014 GPU-collateralized delayed-draw term loans",
-  "score": 4,
-  "expiry": "NF \u2014 the DDTL collateral-coverage test dates and the 2027 maturities are the dates to find",
-  "due": "amortization monthly/quarterly per DDTL schedules (NF exact)",
-  "next_check": "10-Q covenant disclosures; any DDTL amendment 8-K",
-  "put_market": "CRWV puts liquid; IV ~80-88 (model) -> expensive; Dec-27 70/25 spread ~15% of spot for ~1.1x EV in the model"
+  "score": 5,
+  "expiry": "NF \u2014 the DDTL collateral-coverage test dates and the 2027 maturities remain the dates to find; Form 144 insider sale notice Dec 1",
+  "due": "amortization monthly/quarterly per DDTL schedules (NF exact); 10-Q covenant disclosures",
+  "next_check": "10-Q covenant disclosures; any DDTL amendment 8-K; Core Scientific merger status; Q4 print (Feb)",
+  "put_market": "CRWV puts liquid; IV ~90-100 (E) -> expensive; the Dec-27 70/25 spread costs ~15% of spot for ~1.1x EV in the model"
  },
  {
-  "entity": "Non-traded BDCs / private-credit funds (BCRED, OBDC, HLEND, ADS, ASIF)",
-  "score": 8,
-  "expiry": "each quarter-end; the second wave is Jan 1, 2027 (E)",
-  "due": "Oct 1, 2026 (Q3 windows, V); Jan 1, 2027",
-  "next_check": "Oct 1-10: redemption-request disclosures; Q3 NAV marks (Nov); any insurer 10-Q writedown",
-  "put_market": "listed proxies: OWL (Blue Owl, the most concentrated node), ARCC, OBDC, BXSL, KKR/APO/BX (managers). Puts liquid on the managers; IV moderate (30-45, E)"
+  "entity": "Mercer International (MERC) \u2014 small, dated",
+  "score": 7,
+  "expiry": "2026-12-30",
+  "due": "2026-10-01 (missed); 2026-12-30 (extended grace)",
+  "next_check": "Dec 30 grace expiry; any Item 1.01 forbearance / Item 2.04 acceleration 8-K",
+  "put_market": "MERC options thin; equity a stub"
  },
  {
   "entity": "Credit Acceptance (CACC) / subprime auto ABS",
   "score": 4,
   "expiry": "NF \u2014 first ABS deal to hit a CNL trigger is the date",
-  "due": "settlement dated Sep 17 (V); ABS trigger tests monthly",
-  "next_check": "monthly ABS servicer reports; Fitch August index (still missing)",
-  "put_market": "CACC puts moderately liquid; IV ~40-50 (E)"
+  "due": "ABS trigger tests monthly; Q4 print late Jan 2027; 8-K Dec 1 (event Nov 24, content NF)",
+  "next_check": "monthly ABS servicer reports; Fitch Oct/Nov index (prime 60+ vs 0.6%); the Dec 1 8-K; Q4 results",
+  "put_market": "CACC puts moderately liquid; IV ~45-55 (E)"
  },
  {
-  "entity": "US Treasury \u2014 long-end clearing (not a default; a forced-action clock)",
-  "score": 7,
-  "expiry": "Nov 4 QRA: the next chance to change coupon sizes (V)",
-  "due": "Oct 8 (30Y auction); Nov 4 (refunding); each buyback op",
-  "next_check": "Oct 8 auction stats; Nov 4 QRA sizes; buyback fill ratios",
-  "put_market": "TLT/TBT and long-bond futures options: liquid; index puts (SPX/QQQ) for the equity transmission; MOVE cannot be traded directly by retail"
+  "entity": "Anthropic (ANT) \u2014 lock-up clock (event clock, not a liability)",
+  "score": 4,
+  "expiry": "~2027-05-18 (E)",
+  "due": "~2027-05-18 (180 days after listing, E); Nasdaq-100 inclusion priced 92% by Dec 31 (E)",
+  "next_check": "lock-up terms from the 424B4; Form 4 insider sales (Nov 23, Dec 1); Q4 revenue (market-implied ~$21.5B)",
+  "put_market": "ANT options (listed within days of the IPO, E); the cleanest single-name expression of 'AI equity' since NVDA fell"
+ },
+ {
+  "entity": "Micron / DRAM-NAND contract pricing (capital-cycle tell, not a liability)",
+  "score": 4,
+  "expiry": "n/a",
+  "due": "2026-12-17",
+  "next_check": "Dec 17 4:30pm ET call: DRAM contract pricing for 1Q27, HBM, capex; TrendForce 1Q27",
+  "put_market": "MU puts very liquid; IV elevated (E ~55); MU ~$1,097 (Oct 2) -> <$600 (Nov 20) -> $732 (Dec 1); Goldman upgraded to Buy Dec 3; SOXX/SMH puts liquid"
  },
  {
   "entity": "SoftBank (9984 JP) \u2014 OpenAI funding chain",
   "score": 3,
   "expiry": "NF",
-  "due": "Oct 1 wire (V); coupon dates semi-annual (E)",
-  "next_check": "Oct 1; ARM lock-up/margin disclosures",
-  "put_market": "9984 puts (Tokyo) \u2014 poor access for US retail; proxy: ARM puts (liquid), SFTBY (no options)"
- },
- {
-  "entity": "Micron / DRAM contract pricing (capital-cycle tell, not a liability)",
-  "score": 4,
-  "expiry": "n/a",
-  "due": "2026-09-30",
-  "next_check": "Sep 30 4:30pm ET call; TrendForce 4Q26 numbers",
-  "put_market": "MU puts very liquid; IV elevated into the print (level NF); SOXX/SMH puts liquid (IV ~33)"
+  "due": "coupon dates semi-annual (E); margin-loan LTV test continuous",
+  "next_check": "SoftBank Q3 (Feb 2027); OpenAI round close; Arm margin-loan disclosures",
+  "put_market": "9984 puts (Tokyo) \u2014 poor access for US retail; proxy: ARM puts (liquid)"
  }
 ]

@@ -16,7 +16,7 @@ from .surfaces import surface_at
 from . import timing
 
 HERE = Path(__file__).resolve().parent
-WEIGHTS = dict(Muddle=.26, Repression=.20, AIBust=.18, SecondWave=.19, Escape=.12, Fracture=.05)  # 2026-10-02
+WEIGHTS = dict(Muddle=.24, Repression=.19, AIBust=.23, SecondWave=.18, Escape=.11, Fracture=.05)  # 2026-12-03, post-audit
 V4_EV = {  # Sept-16 synthetic run, exit rule on (put_scenario_model_sept2026.py)
     "SPX Mar-27 10% OTM": 1.28, "SPX Mar-27 90/75 spread": 1.11, "[B] QQQ Jun-27 p 11% OTM": 1.82,
     "SPX Dec-27 10% OTM": 2.37, "SPX Dec-27 90/70 spread": 2.07, "QQQ Dec-27 10% OTM": 2.19,
@@ -252,7 +252,7 @@ def main(quick=False):
     R.append("## 0. Timing reconciliation (v4 engine vs report §2)\n")
     R.append(timing.table())
     R.append("\nThe v6 replay does not use scenario timing (it replays real dates), but the scenario-weighted EV in §1 uses the current BDCR-26 weights (" + "/".join(str(round(100*WEIGHTS[k])) for k in ("Muddle","Repression","AIBust","SecondWave","Escape","Fracture")) + "). "
-             "For the synthetic model, the v6 windows above are the reconciled timing and are what `put_scenario_model_sept2026.py` should adopt (`SecondWave` 40% in months 0–1.5 and 60% in 1.5–20; `AI Bust` 6–22; `Repression` 8–24; `Fracture` 16–24). The report's §2 table is the timing used.\n")
+             "For the synthetic model, the v6 windows above are the reconciled timing and are what `put_scenario_model_sept2026.py` should adopt (December-2026 origin: `SecondWave` 25% in months 0–1.5 and 75% in 1.5–18; `AI Bust` 4–20; `Repression` 6–22; `Fracture` 14–24). The report's §2 table is the timing used.\n")
     R.append("## 1. Main table (v4 format), historical conditionals\n")
     R.append("Entries within 12 months of each episode peak, exit rule = v4 (−22% index trigger), 7% haircuts. Conditionals are pooled means by BDCR analog: Muddle = 0.65 × correction episodes (2011/2015/2018) + 0.35 × non-event windows; Escape = non-event windows; Fracture = 1998 only (N=1). "
              "EV hist-weighted = Σ weight × conditional. Not replayable: " + "; ".join(NOT_REPLAYABLE) + ".\n")

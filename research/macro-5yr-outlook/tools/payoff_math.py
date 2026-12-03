@@ -59,8 +59,8 @@ def plan(t1_label, t2_label, f1=0.5, f2=1.0, stake=50_000, target=1_000_000, tri
 plans = []
 print("\nSequential plans ($50k -> $1M):")
 for t1, t2, f1, f2 in [("SPX Mar-27 10% OTM", "SPX Dec-27 10% OTM", 0.5, 1.0), ("SPX Mar-27 10% OTM", "QQQ Dec-27 10% OTM", 0.5, 1.0),
-                       ("[B] SOXX Mar-27 p~425 (23% OTM)", "SPX Jun-28 10% OTM", 0.5, 1.0), ("SPX Mar-27 90/75 spread", "SPX Dec-27 10% OTM", 0.5, 1.0),
-                       ("[B] NVDA Jun-27 p~105 (53% OTM)", "SPX Jun-28 10% OTM", 0.3, 1.0), ("SPX Dec-27 10% OTM", "SPX Jun-28 10% OTM", 1.0, 1.0)]:
+                       ("SOXX Jun-27 85/60 spread", "SPX Jun-28 10% OTM", 0.5, 1.0), ("SPX Mar-27 90/75 spread", "SPX Dec-27 10% OTM", 0.5, 1.0),
+                       ("NVDA Jun-27 30% OTM (p~105)", "SPX Jun-28 10% OTM", 0.3, 1.0), ("SPX Dec-27 10% OTM", "SPX Jun-28 10% OTM", 1.0, 1.0)]:
     try: p = plan(t1, t2, f1, f2)
     except StopIteration: continue
     plans.append(p)

@@ -25,11 +25,11 @@ This reproduces 7 / 12.5 / 39 / 5 (sum ~63%) - within a point of the report.
 """
 import random
 
-V4 = dict(SecondWave=(2, 14), AIBust=(5, 14), Repression=(5, 13), Fracture=(15, 24))
-V6 = dict(SecondWave=((0.0, 1.5), (1.5, 20.0), 0.40), AIBust=(6, 22), Repression=(8, 24), Fracture=(16, 24))
-PROB = dict(Muddle=.26, Repression=.20, AIBust=.18, SecondWave=.19, Escape=.12, Fracture=.05)  # 2026-10-02
-BUCKETS = [("pre-Nov-26", 0, 1.5), ("Nov-26–Jun-27", 1.5, 9.5), ("Jul-27–Jun-28", 9.5, 21.5), ("Jul–Sep-28", 21.5, 24.01)]
-REPORT = {"pre-Nov-26": 8, "Nov-26–Jun-27": 14, "Jul-27–Jun-28": 38, "Jul–Sep-28": 4}  # Section 2 as of 2026-09-28 (was 7/13/38/4)
+V4 = dict(SecondWave=(1, 12), AIBust=(3, 12), Repression=(3, 11), Fracture=(13, 24))   # put-model windows, Dec-2026 origin (Dec 3)
+V6 = dict(SecondWave=((0.0, 1.5), (1.5, 18.0), 0.25), AIBust=(4, 20), Repression=(6, 22), Fracture=(14, 24))   # re-based Dec 3
+PROB = dict(Muddle=.24, Repression=.19, AIBust=.23, SecondWave=.18, Escape=.11, Fracture=.05)  # 2026-12-03, post-audit
+BUCKETS = [("Dec-26–Jun-27", 0, 7), ("Jul-27–Jun-28", 7, 19), ("Jul–Dec-28", 19, 24.01)]   # Dec-2026 origin
+REPORT = {"Dec-26–Jun-27": 14, "Jul-27–Jun-28": 42, "Jul–Dec-28": 8}  # Section 2 as of 2026-12-03 on the Dec-2026 base (Jul-28..end-2029 = 22 over 18 months -> ~7 inside the 24m horizon); Oct 2 (old base): 8/14/38/4
 
 def draw_start(name, timing):
     if name == "SecondWave" and timing == "v6":
@@ -62,7 +62,7 @@ def table():
     v4, n4 = implied("v4"); v6, n6 = implied("v6")
     rows = ["| Window | Report §2 | v4 engine | v6 engine |", "|---|---:|---:|---:|"]
     for k in REPORT: rows.append(f"| {k} | {REPORT[k]}% | {v4[k]:.1f}% | {v6[k]:.1f}% |")
-    rows.append(f"| No crash within 24m | ~38% | {n4:.1f}% | {n6:.1f}% |")
+    rows.append(f"| No crash within 24m | ~36% | {n4:.1f}% | {n6:.1f}% |")
     return "\n".join(rows)
 
 if __name__ == "__main__":

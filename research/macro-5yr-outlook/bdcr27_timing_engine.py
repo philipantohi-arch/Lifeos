@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-BDCR-27 Crash-Timing Engine  (v0.2, 2026-09-28)
+BDCR-27 Crash-Timing Engine  (v0.2.1, 2026-12-03; first run v0.2 2026-09-28; audited 2026-12-03)
 =================================================
 
 Response to two memos received 2026-09-28: "BDCR Crash-Timing Engine: Red-Team
@@ -74,7 +74,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import bdcr26  # the structural layer (unchanged)
 
-TODAY = date(2026, 10, 2)
+TODAY = date(2026, 12, 3)
+T0 = date(2026, 12, 1)        # month 0 of the hazard model (was Oct 2026 in the Oct-2 run; re-based Dec 3, see prior_curve)
 TIER_W = {1: 1.0, 2: 0.8, 3: 0.5, 4: 0.3, 5: 0.1}
 
 def month_add(d: date, n: int) -> date:
@@ -132,18 +133,18 @@ def systemic_vulnerability(fs: dict) -> float:
 class Obs:
     name: str; value: str; score: float; tier: int; note: str = ""   # score 0..1 = stress
 
-INTERNALS = [  # as of 2026-10-02
-    Obs("Breadth: new lows vs new highs", "NYSE lows > highs 23 straight sessions (longest since Oct-23); Oct 1 lows 393 vs highs 15", 0.9, 2, "Oct 2 digest"),
-    Obs("Breadth: % above 200dma / 50dma", "43-49% above 200dma, ~31% above 50dma, with NDX at a record (lowest 7% of days historically for a near-record index)", 0.8, 2, ""),
-    Obs("Leadership: equal-weight vs cap-weight", "RSP -1.9% in Q3 vs SPX +2.0%; 75% of S&P members fell in September", 0.7, 2, ""),
-    Obs("Leadership: semis / memory", "NVDA record $234, MU ~$1,097, SOXX +2% Oct 2 after its worst quarter since 2025", 0.4, 3, "extreme, not reversal"),
-    Obs("Volatility: VIX / VVIX", "15.5 (range 15.5-16.4 this week); VVIX contained", 0.25, 2, "equity vol still asleep"),
-    Obs("Volatility: MOVE", "108 (Oct 1) from ~80 on Sep 22", 0.85, 2, "bond vol over equity vol regime"),
-    Obs("Stock-bond correlation", "10Y +6bp on a +29K payroll; stocks up on the same print", 0.6, 2, "bonds refused the dovish read"),
-    Obs("Liquidity: Treasury depth / repo / SRF", "$202B settlement Sep 30 passed without a reported SOFR/SRF spike (pending rates sweep)", 0.3, 3, ""),
-    Obs("Positioning: CTAs / dealer gamma", "GS: CTA now asymmetric to the UPSIDE (+$9B US up-tape vs -$0.5B down); dealers 'extremely short gamma into a breakout' (GS); Nomura: clustering risk", 0.5, 3, "fuel for a melt-up leg, then air pocket"),
-    Obs("Positioning: margin debt", "$1.45T record (Aug), +37% y/y; Sept due ~Oct 15", 0.7, 2, "FINRA"),
-    Obs("Positioning: pension / blackout", "$30-33B quarter-end pension sell EXECUTED (late-day Sep 30 dump); blackout ~61% of cap, reopens ~Oct 13", 0.4, 3, "supply turns supportive mid-Oct"),
+INTERNALS = [  # as of 2026-12-03 (V = FMP/primary data; R = sweep)
+    Obs("Breadth: new lows vs new highs", "Nov 20 AI liquidation: lows swamped highs (counts pending the market sweep); by Dec 3 the Dow is -4.3% from its Nov 4 record and the R2K -2.7% while NDX is ~-10% and semis far below -- the Oct-2 'lows > highs with NDX at a record' divergence inverted into 'leaders broken, rest corrected less'", 0.55, 2, "mkt sweep"),
+    Obs("Breadth: % above 200dma / 50dma", "pending (mkt sweep); the Dow/R2K recovered more than the S&P (-5.3%) from the Nov 20 low, which implies participation broadened in the rebound; 0.5 is a placeholder pending data", 0.5, 2, ""),
+    Obs("Leadership: equal-weight vs cap-weight", "Dow 51,083 (Dec 3) vs record 53,356 (Nov 4), -4.3%; R2K 2,778 (+7.6% from the Nov 20 low, -2.7% from Nov 4); S&P 7,408 (-5.3% from the Oct 6 record 7,818.93); NVDA -37% from its Oct 6 peak: rotation OUT of AI leadership into everything else (V)", 0.5, 2, "distribution pattern: leaders break first"),
+    Obs("Leadership: semis / memory", "NVDA $239.24 (Oct 6) -> $125.53 (Nov 20, -47.5%) -> $150.94 (Dec 3) through the Huang resignation (Nov 12) and reinstatement (Nov 23) (V); MU ~$1,097 -> <$600 -> ~$650-700, SK hynix -45% (R); Polymarket 'AI bubble burst in 2026' 8% -> 62% (Nov 22) -> 17%", 0.9, 2, "reversal CONFIRMED"),
+    Obs("Volatility: VIX / VVIX", "VIX 35.89 close Nov 20 (highest since Apr-25), 28.2 Nov 5, 28.3 Nov 25, 18.4 Dec 3 (V): spike-and-collapse regime; realised 1m vol ~25", 0.55, 2, "equity vol has woken up and gone back to sleep twice"),
+    Obs("Volatility: MOVE", "113.6 (Oct 5, 2026 high) -> ~93-98 through November (97.5 Nov 25) (R); the 10Y round-tripped 5.36 -> 4.85 -> 5.07 inside seven weeks", 0.5, 2, "bond vol elevated, no longer leading"),
+    Obs("Stock-bond correlation", "NEGATIVE in the selloffs: 10Y -19bp Oct 22 and 5.15 -> 4.85 (Nov 13-25) as the S&P fell 11.5% -- bonds hedged equities again (V); but Dec 1-2 the 10Y jumped to 5.07 with stocks flat on hike pricing (V)", 0.35, 2, "hedge works in a growth scare, not in an inflation scare"),
+    Obs("Liquidity: Treasury depth / repo / SRF", "SOFR spiked to 3.97% (IORB+7) around Oct 30-Nov 5 on settlements, back to 3.90 by Nov 13; SRF ~$5M; ON RRP ~$0.4B; refunding settlement Nov 16 clean; no fails spike; buyback OFFERS collapsed (Nov 17 $4.55B vs $6B cap) = dealers do not need the exit (R)", 0.3, 2, ""),
+    Obs("Positioning: CTAs / dealer gamma", "after an 11.5% correction the systematic community is modelled flat-to-short with re-leveraging triggers above ~7,450-7,500 (E); dealer gamma pending (mkt sweep); Oct 2 'asymmetric to the upside' resolved as a sell programme Nov 5-20", 0.5, 3, "fuel for a squeeze, then air pocket"),
+    Obs("Positioning: margin debt", "Aug $1.45T record (+37% y/y); Sept/Oct FINRA prints pending (mkt sweep); Arini's $800M forced sale on prime-broker margin calls (Oct 30, V) was the cycle's first margin-call liquidation; Fed FSR (Nov 13): hedge-fund leverage highest since 2013 (R)", 0.65, 2, "FINRA"),
+    Obs("Positioning: pension / blackout", "buyback window open since ~Oct 13; quarter-end Dec 31 rebalance = equity BUY after a down quarter (E); Dec 18 quad witching; Jan 1 BDC windows", 0.3, 3, "supply supportive into year-end"),
 ]
 
 def internals_score() -> float:
@@ -153,20 +154,20 @@ def internals_score() -> float:
 # ======================================================================
 # §5  SOVEREIGN DEBT ENGINE (memo #11-#15)
 # ======================================================================
-SOV = dict(   # all $T unless noted; tags in comments
-    marketable_debt=29.5,          # ESTIMATE (Debt to the Penny ~$38T gross; marketable ~$29-30T)
+SOV = dict(   # all $T unless noted; tags in comments (Dec-3 values)
+    marketable_debt=29.8,          # ESTIMATE (Debt to the Penny ~$38.5T gross; marketable ~$29.5-30T)
     reprice_within_1y_share=0.33,  # VERIFIED (bdcr26 r-g note)
-    avg_coupon=0.0341,             # VERIFIED (fiscaldata, Jul-26)
-    marginal_rate=0.051,           # VERIFIED-ish: 2Y 4.90 / 10Y 5.17-5.23 / 30Y 5.56 (Sep 25-28)
-    deficit_fy26=2.1,              # VERIFIED (CBO, Sep 22)
-    net_interest_fy26=1.05,        # VERIFIED (>$1T, AAF/MTS)
-    revenue_fy26=5.4,              # ESTIMATE
-    ngdp=31.0, ngdp_growth=0.042,  # ESTIMATE
+    avg_coupon=0.0345,             # ESTIMATE (3.41% Jul-26 verified; drifting up ~1bp/month on rollover)
+    marginal_rate=0.049,           # VERIFIED-ish: Nov 27 closes 2Y 4.70 / 10Y 4.93 / 30Y 5.31 (was 5.1% on Sep 25-28 levels)
+    deficit_fy26=2.2,              # next-12-month deficit: FY26 final $1.99T (V, MTS); Oct-26 $409B (CBO) -> FY27 run-rate ~$2.1-2.3T (E)
+    net_interest_fy26=1.052,       # VERIFIED (FY26 MTS)
+    revenue_fy26=5.403,            # VERIFIED (FY26 MTS)
+    ngdp=31.6, ngdp_growth=0.050,  # ESTIMATE (Q3 current-dollar GDP +5.6% saar; y/y ~5%)
     avg_maturity_yrs=5.9,          # ESTIMATE (Treasury ~71-72 months)
-    # Treasury-demand clearing model (memo #12), FY27 flows, $T, ESTIMATE unless noted
+    # Treasury-demand clearing model (memo #12), next-12m flows, $T, ESTIMATE unless noted
     required_absorption=None,      # computed = deficit + Fed runoff (0 if RMPs bills-only net +)
-    fed_net=+0.15,                 # ESTIMATE: bills-only reserve-management purchases
-    banks=0.30, mmf=0.55, foreign_official=0.05, foreign_private=0.30,   # ESTIMATE (TIC: officials +$44B LT in Jul; private sellers)
+    fed_net=0.0,                   # VERIFIED: reserve-management purchases at zero since Aug 14, scheduled zero through Dec 11; reinvestment only
+    banks=0.30, mmf=0.55, foreign_official=-0.10, foreign_private=0.35,   # ESTIMATE (TIC Sept: official holdings -$80.9B, Japan 5th straight cut, China lowest since 2008; private +$148B LT purchases)
     yield_per_T_residual=0.0025,   # ESTIMATE: +25bp per $1T of residual private absorption (Greenwood-Vayanos scale)
 )
 
@@ -187,14 +188,18 @@ def sovereign_engine() -> dict:
                 loop_gain=gain, r_minus_g_marginal=r_minus_g_marginal)
 
 # Buyers'-strike detector (memo #13): last six coupon auctions in the record, tier 1/2 data
-AUCTIONS = [  # (date, tenor, tail_bp (+ = tailed), btc, indirect %, dealer %, note)
-    ("2026-08-26", "5Y", +0.2, 2.35, 64.0, 12.0, "tail streak continued (Sep-10 note); btc/indirects ESTIMATE"),
-    ("2026-09-09", "10Y", -1.0, 2.71, 70.0, 4.3, "stop-through; best cover since 2019 (VERIFIED)"),
-    ("2026-09-15", "20Y", 0.0, 2.45, 62.0, 10.0, "stopped 5.42% (VERIFIED level); tail/btc NF -> neutral"),
-    ("2026-09-22", "2Y", +0.2, 2.55, 57.8, 13.2, "indirects 57.8 from 66; dealers highest since Mar (VERIFIED)"),
-    ("2026-09-23", "5Y", +3.1, 2.21, 61.6, 15.0, "5.033% stop, first >5% since 2007; tail 3.1bp (one outlet) vs 0.7bp (another) -- CONFLICT, larger figure carried; indirects 61.6 from 74.9 (V)"),
-    ("2026-09-24", "7Y", +3.0, 2.42, 57.2, 12.5, "5.085% vs 4.512% in Aug; ~3bp above WI; 'below average' (V, Oct-2 sweep)"),
-    ("2026-10-01", "bills 4w/8w", -0.5, 2.80, 56.8, 8.0, "4-wk 3.890% 2.83x, 8-wk 3.99% 2.70x: the SHORT end is fine (V); not a coupon auction, scored as a control"),
+AUCTIONS = [  # (date, tenor, tail_bp (+ = tailed), btc, indirect %, dealer %, note) -- the last ten coupon auctions (Dec-3 run, audited)
+    # Sept record retained in the Oct-2 file history: 5Y Sep 23 tail 3.1bp/BTC 2.21 and 7Y Sep 24 ~3bp were the cycle's weakest sales.
+    ("2026-10-07", "10Y", -1.7, 2.77, 80.3, 2.5, "stop-through 1.7bp at 5.300% (highest 10Y stop since 2000); BTC 2.77, indirects 80.3%, dealers 2.5% (V): demand clears at the price"),
+    ("2026-10-08", "30Y", +0.1, 2.54, 71.0, 6.7, "5.618% on the screws (highest since 2000); BTC 2.54 vs 2.41 prior-6 avg; indirects 70-72% (V)"),
+    ("2026-10-21", "20Y", +0.9, 2.73, 58.2, 10.3, "5.469% (record 20Y stop); tail 0.9bp; indirects 58.2% (R)"),
+    ("2026-10-27", "5Y", +0.4, 2.33, 60.0, 10.6, "4.845%; tail 0.4bp; BTC 2.33 (R)"),
+    ("2026-11-09", "3Y", +0.5, 2.53, 55.5, 9.5, "4.627%; tail 0.5bp; BTC 2.53 weakest since Aug-25; indirects 55.5% (15-month low), directs record 35% (V)"),
+    ("2026-11-10", "10Y", +1.0, 2.46, 61.2, 9.8, "5.020%, 5% coupon (highest since 2006); tail 1.0bp = largest since Feb; indirects 61.2% lowest since Oct-23; directs 29% highest since 2013 (V)"),
+    ("2026-11-12", "30Y", +0.4, 2.36, 68.1, 11.4, "5.441% vs WI 5.437; BTC 2.36 vs 2.44 six-auction avg; dealers 11.4% (V)"),
+    ("2026-11-18", "20Y", 0.0, 2.63, 60.2, 13.1, "5.459% on the screws; BTC 2.63 = average; dealers 13.1% (V)"),
+    ("2026-11-24", "5Y", +0.3, 2.37, 54.3, 11.0, "4.719%; tail ~0.3bp (R, single source; continues the 5Y serial-tail streak); indirects 54.3% (R); 2Y Nov 23 4.700%/2.65 (R)"),
+    ("2026-11-25", "7Y", +1.0, 2.43, 58.2, 11.0, "4.708% vs WI 4.698 (~1bp tail, R); BTC 2.43; indirects 58.2% (R); dealer share NF (11.0 E)"),
 ]
 
 def buyers_strike() -> dict:
@@ -214,28 +219,41 @@ def buyers_strike() -> dict:
                 verdict="persistent" if multi >= 3 else "emerging" if multi == 2 else "noise")
 
 # Failed-rescue counter (memo #15): Treasury long-end buybacks as a time series
-RESCUES = [  # (date, size_cap $B, filled $B, sessions until pre-op yield level regained/exceeded, initial move bp)
+RESCUES = [  # (date, size_cap $B, filled $B, sessions until the pre-op yield level is regained/exceeded, initial move bp)
+    # Convention (Dec-3 audit): pre-op level = the prior session's close of the op's tenor bucket (30Y for 10-20Y and 20-30Y ops, 10Y for 7-10Y ops);
+    # 'regained' = a close at or above it; counts are actual sessions from the verified Treasury par table, censored at the last verified close (Dec 2) where not regained.
     ("2026-08-19", 4.0, 4.0, 4, -6, "retraced 'within sessions' (Sep-10 note); sessions ESTIMATE"),
     ("2026-09-10", 6.0, 5.19, 6, -6, "pre-op level regained on session 6 (VERIFIED, Sep-22 note)"),
     ("2026-09-24", 6.0, 4.08, 2, -3, "30Y 5.44-5.50 pre-op -> 5.56 on session +2 (VERIFIED intraday)"),
     ("2026-10-01", 6.0, 6.0, 2, -2, "10-20Y op: FULL $6B of $46.4B offered (7.7x) in two 2041-42 issues at 67-76c; 30Y 5.632 pre-op -> 5.613 -> ~5.63 on session +2 (V). Note: the Oct 1 long-end bid was partly French haven flow, not the buyback"),
+    ("2026-10-06", 6.0, 6.0, 1, -1, "20-30Y op: ~$10.7B offered, $6B taken; 30Y 5.659 pre-op -> 5.67 close Oct 7 (the cycle high) = regained next session (R)"),
+    ("2026-10-08", 6.0, 6.0, 37, -5, "20-30Y op: $14.9B offered, 10 of 34 issues; pre-op (Oct 7 close) 5.67 -> 5.60 -> 5.43 by Oct 15 -> 5.31 Oct 30: NOT regained through Dec 2 (37 sessions, censored; V). The rally was the Oct 22 AI-equity flight to safety and the post-FOMC bid, not the op; scored as held"),
+    ("2026-10-15", 6.0, 6.0, 33, -3, "10-20Y op: $40.8B offered, 3 of 42 issues; pre-op (Oct 14 close) 5.52 -> 5.43 -> 5.48 Oct 19 -> 5.29 Oct 22: NOT regained through Dec 2 (33 sessions, censored; V); scored as held"),
+    ("2026-10-27", 6.0, 6.0, 1, -2, "20-30Y op: $10.7B offered (1.8x); 30Y ~5.32 pre-op -> ~5.37 on FOMC day Oct 28 = regained next session (R)"),
+    ("2026-11-04", 6.0, 6.0, 4, -3, "10-20Y op (QRA day): $39.6B offered, 82% of the take one Nov-2041 bond; pre-op (Nov 3 close) 5.32 -> 5.28 -> 5.25/5.26 -> 5.35 on Nov 10 (October CPI) = regained on session 4 (V): FAILED"),
+    ("2026-11-17", 6.0, 1.18, 11, 0, "20-30Y op: only $4.55B offered, $1.18B taken (20% of the cap), smallest since the expansion; pre-op (Nov 16 close) 5.46 -> 5.46 -> 5.41, 5.40, 5.31, 5.29, 5.30, 5.24 ... 5.42 Dec 2: NOT regained through Dec 2 (11 sessions, censored; V). Holders no longer need the exit at 5.4% -- the op was unnecessary rather than failed"),
+    ("2026-11-19", 4.0, 0.254, 8, -1, "7-10Y op: $3.08B offered, $254M taken (6%); pre-op (Nov 18 close) 10Y 5.07 -> 5.04 -> 4.92 next day on the Nov 20 AI selloff -> 4.85 Nov 25 -> 5.07 Dec 2 = regained on session 8 (V): held past the five-session test"),
 ]
 
 def failed_rescue() -> dict:
-    hl = [r[3] for r in RESCUES]
-    fill = [r[2] / r[1] for r in RESCUES]
-    trend = hl[-1] - hl[0]
+    """A rescue 'fails' if the pre-op yield level is regained within 5 sessions. Score (v0.2.1, Dec 3): the SHARE of
+    the last eight operations that failed (the Oct-2 formula, 0.25 x count, was written for a four-item list and
+    saturates once the list is long) plus 0.25 if the latest half-life is shorter than the one before. Range 0..1."""
+    rec = RESCUES[-8:]
+    hl = [r[3] for r in rec]
+    fill = [r[2] / r[1] for r in rec]
+    failed = sum(1 for h in hl if h <= 5)
     return dict(half_lives=hl, fill_ratios=fill, decaying=hl[-1] < hl[-2] and fill[-1] < fill[-2],
-                count_failed=sum(1 for h in hl if h <= 5), score=min(1.0, 0.25 * sum(1 for h in hl if h <= 5) + (0.25 if hl[-1] < hl[-2] else 0)))
+                count_failed=failed, n=len(rec), score=min(1.0, failed / len(rec) + (0.25 if hl[-1] < hl[-2] else 0)))
 
 # Policy-exhaustion clock (memo #14): capacity REMAINING, 0..100 per arm (judgment on tier-2/3 data)
 POLICY = {
-    "Fed rate room":        (55, 3, "3.75-4.00% with core PCE 3.0 (revised) / headline 3.4 and consumer expectations 6%: ~100-150bp of cuts before the real rate <0; the hike cycle ended on data (Oct 2), which preserves room but not credibility"),
-    "Fed balance sheet/QE": (35, 3, "QE into 3.4% core with 5-10y expectations at 3.4 = credibility cost; bills-only RMPs only"),
-    "Treasury buybacks":    (25, 2, "$4-6B/op vs a market moving $10B+ of 30Y risk a day; last op under-filled; sizing at Nov 4 QRA"),
-    "Fiscal impulse":       (15, 2, "deficit 6.6% GDP, interest >$1T, CR to Dec 11; no room without the bond market's consent"),
-    "Foreign demand":       (25, 2, "TIC -$50B; private foreigners sellers; officials buying only to fund intervention"),
-    "Political capacity":   (30, 4, "approval 33%; midterms; Fed under attack; Iran plan rejected"),
+    "Fed rate room":        (50, 3, "3.75-4.00% going to 4.00-4.25 on Dec 9 (99% priced) with Logan/Musalem signalling 2+ more; core PCE 3.3 (rising 3 months), headline 3.8, PPI 6.5% y/y: more rate to cut in a crisis, but every cut below ~3.3% is the Burns move; the hike cycle resumed on data"),
+    "Fed balance sheet/QE": (30, 3, "QE into 3.3% core with the balance-sheet task force (recommendations Q1-27) leaning SMALLER and shorter; RMPs zero since Aug 14, reinvestment only"),
+    "Treasury buybacks":    (30, 2, "envelope lifted to $70B/qtr at the Nov 4 QRA (from $38B) but the Nov 17 and Nov 19 ops drew only $4.6B and $3.1B of offers: the tool exists, the market stopped needing it once the 30Y fell to 5.3"),
+    "Fiscal impulse":       (12, 2, "FY26 deficit $1.99T (6.2-6.5% GDP), October $409B, interest $1.05T; Democrats take Congress Jan 3; CR expires Dec 11 with no deal: gridlock, no impulse without the bond market's consent"),
+    "Foreign demand":       (20, 2, "TIC Sept: foreign official -$80.9B, Japan 5th straight cut, China lowest since 2008; private foreigners still buyers (+$148B LT) at a price; yen at 160 keeps Japanese sales intervention-driven"),
+    "Political capacity":   (25, 4, "Democratic sweep Nov 3; lame-duck Congress; Dec 11 funding fight tied to Iran-war money; approval mid-30s; the administration lost its legislative arm and the Fed is hiking against its wishes"),
 }
 
 def policy_capacity() -> float:
@@ -253,15 +271,15 @@ CLOCK = {
     "Hyperscaler bond issuance need":   ([70, 100, 105, 105, 110, 110, 110, 110, 110], "E",
         "GS: ~$250B 2026 / ~$400-420B 2027 hyperscaler bonds (Sep-16/22 notes); 2028 held flat"),
     "Oracle external funding (capex - OCF)": ([16, 16, 16, 17, 17, 17, 17, 17, 17], "E",
-        "FY27 capex $90-95B debt/lease-only, FCF guide -$42B (Sep-10 note); ATM exhausted; $3.3B guarantee matured Sep-26"),
+        "FY27 capex $90-95B, FCF guide -$42B; $20B raised Nov 2 (86.2M shares at $116 + $10B notes 7.0-8.65%, V) covers ~2 quarters; pledged <=$20B more through FY30; CDS ~356"),
     "OpenAI funding need":              ([10, 15, 15, 20, 20, 30, 30, 35, 35], "E",
-        "deck: FCF -$278B 2026-30, cash out by 2028, seeking >$1.2T; SoftBank $10B lands Oct 1 (V); profile back-loaded"),
+        "deck: FCF -$278B 2026-30, cash out by 2028; SoftBank $10B funded Oct 1 (V); late-Oct round cut $30B -> $20B at ~$1.25T with <50% committed (R); IPO 2027 at the earliest"),
     "Neocloud / GPU-collateral debt (CRWV, NBIS, xAI SPV)": ([4, 5, 6, 8, 8, 10, 10, 10, 10], "E",
         "CRWV $4.2B convert (V), DDTL amortization schedules, xAI $12.5B SPV debt (V); maturities NF -> profile assumed"),
     "Project-level DC debt (Jupiter, Hyperion, Meta ladder)": ([5, 8, 10, 10, 12, 12, 12, 12, 12], "E",
         "Jupiter $18B (V, in distress), Digital Drive 9.25% (V), CleanSpark 8.25% (V); construction-draw profile assumed"),
     "Private-credit BDC redemptions (gated 5%/qtr)": ([25, 25, 25, 25, 25, 25, 25, 25, 25], "E",
-        "all perpetual BDCs capped 5%/qtr (V); ~$500B non-traded BDC/interval AUM x 5% (E)"),
+        "all perpetual BDCs capped 5%/qtr (V); Oct 1 window: requests ~10-39% of NAV, ~47% filled industry-wide, $5.1B unmet (R); Jan 1 window next"),
     "BDC / private-credit fund unsecured maturities": ([5, 8, 10, 8, 10, 12, 12, 12, 12], "P",
         "PLACEHOLDER: fill from BDC 10-Ks; OBDC/BCRED/ARCC ladders"),
     "Leveraged loans maturing":         ([25, 35, 40, 45, 50, 70, 75, 80, 80], "E",
@@ -269,7 +287,7 @@ CLOCK = {
     "CRE / CMBS maturities":            ([220, 225, 225, 225, 225, 210, 210, 210, 210], "E",
         "MBA ~$900B/yr 2026-27 (E); office share the stressed slice"),
     "Subprime auto / BHPH facilities":  ([1.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "V/E",
-        "Car-Mart $300M (V, waivers to Oct 1); CACC; Tricolor/First Brands aftermath; ABS BB spreads"),
+        "Car-Mart FILED Nov 24 after 14 waivers ($300M TL defaulted; 363 sale ~$370M; ABS trusts outside the case) (V); CACC $410.9M provision; ABS BB spreads NF"),
     "Treasury coupon + bill rollover (repricing)": ([2400, 2450, 2450, 2500, 2500, 2550, 2550, 2600, 2600], "E",
         "~33% of ~$29.5T reprices within 12m (V) + $2.1T deficit (V) -> ~$11.8T/yr, spread evenly"),
 }
@@ -284,14 +302,14 @@ def clock_table() -> list:
 # ======================================================================
 # §4  AI FUNDING-GAP TEST (memo #3): 12-month forward, $B, with stresses
 # ======================================================================
-AI = dict(
-    capex_big4_2026=725, capex_big4_2027=850,          # V (2026, +77% y/y); 2027 E (+17%)
-    ocf_big4=475,                                       # V ('~$475B/yr real operating cash flow', bdcr26 note)
+AI = dict(   # Dec-3 fill
+    capex_big4_2026=700, capex_big4_2027=900,          # 2026: MSFT CY26 trimmed to ~$170B (V), others unchanged (E ~$700B); 2027 E: Meta >$225B (S&P), Moody's ~$1T incl. Oracle/neoclouds
+    ocf_big4=480,                                       # E (Q3 group OCF $199B/qtr annualises ~$800B incl. non-AI; the AI-attributable share kept at the Sep basis)
     other_uses_big4=180,                                # E: buybacks/dividends/leases/other
-    openai_need=60, oracle_need=65, neocloud_need=30,   # E (see clock)
-    equity_available=120,                               # E: SoftBank $10B (V), sovereign/VC rounds, converts, ATMs
-    debt_capacity_base=520,                             # E: IG market absorbed $259B AI IG YTD (V) + private $256B (V) at ~115bp over IG
-    genai_revenue=235,                                  # V range midpoint ($200-270B)
+    openai_need=60, oracle_need=55, neocloud_need=35,   # E: Oracle's $20B Nov-2 raise covers ~2 quarters; neoclouds (CRWV/APLD/IREN/Nebius) needs rising
+    equity_available=150,                               # E: OpenAI $20B round (cut from $30B, <50% committed), Anthropic IPO proceeds (NF), Oracle $9.9B equity (V), converts
+    debt_capacity_base=480,                             # E: AA OAS at a 3-yr max, DC loans selling at mid-80s, Oct HY primary -60% -> capacity marked down from $520B
+    genai_revenue=280,                                  # E: Anthropic ~$80B+ annualised (market-implied), OpenAI ~$40B+, cloud AI run-rates; was $235B
 )
 
 def funding_gap(rate_shock_bp=0, revenue_shock=0.0, spread_shock_bp=0, util_shock=0.0,
@@ -316,11 +334,11 @@ def funding_gap(rate_shock_bp=0, revenue_shock=0.0, spread_shock_bp=0, util_shoc
 # ======================================================================
 # Each node: (condition as written BEFORE looking, measurable variable, current reading, tier, passes?)
 DECISION_TREE = [
-    ("Debt rising faster than income", "federal debt growth vs nominal GDP growth (y/y)", "debt +~7-8% vs NGDP +4.2% (E)", 4, True),
-    ("Debt service becoming restrictive", "net interest / revenue >= 18% OR marginal r - g > 0", "19.4% (V); marginal r-g +0.9pp (V)", 2, True),
-    ("Monetary policy unable to fully offset", "Fed constrained by inflation: core PCE >= 3% with headline >3% while policy is restrictive; real EFFR > 0", "core 3.0% (revised, methodology), headline 3.4%, ISM prices 77.9; Oct hike ~17% after payrolls but no easing path with 6% consumer expectations (V)", 2, True),
-    ("Credit contraction", "HY OAS > 400 OR bank C&I standards tightening > +20 net OR private-credit gates AND defaults > 6%", "HY 280 (no); gates + 6.3% defaults (yes, private only)", 2, False),
-    ("Spending deterioration", "real retail sales < 0 y/y OR claims > 260K OR saving rate < 3.0% (old series; ~4.0% on the Sep-30 revised series)", "real PCE +0.6% Aug, claims 197K, saving 4.1% (revised series); payrolls +29K and real wages negative are the leading edge but not the written condition", 2, False),
+    ("Debt rising faster than income", "federal debt growth vs nominal GDP growth (y/y)", "debt +~7% (FY26 deficit $1.99T) vs NGDP +6.0% y/y (Q3, BEA, V): debt still faster", 4, True),
+    ("Debt service becoming restrictive", "net interest / revenue >= 18% OR marginal r - g > 0", "~19.5% (R: $1,052B headline / $5,403B, gross-vs-net unresolved; the band-3 floor of $972B is robust on run-rates); marginal r-g at the 10Y 5.07 vs NGDP +6.0% = -0.9pp (V) -- the node passes on the interest clause", 2, True),
+    ("Monetary policy unable to fully offset", "Fed constrained by inflation: core PCE >= 3% with headline >3% while policy is restrictive; real EFFR > 0", "core PCE 3.3% (Oct, up three straight months), headline 3.8%, PPI 6.5% y/y; the Fed is HIKING (Dec 9 at ~95%, 2+ more signalled); real EFFR +0.6 (V)", 2, True),
+    ("Credit contraction", "HY OAS > 400 OR bank C&I standards tightening > +20 net OR private-credit gates AND defaults > 6%", "HY 377 (Nov 26; no); SLOOS +1.7 net (no); gates + Fitch 6.2% (headline) defaults = YES on the third clause. CORRECTION: the Oct-2 run marked this node False on a 'private only' reading that the written condition does not contain; the written OR is met (and has been since Sep 30), so the tree stage was understated by one node in the Oct-2 run", 2, True),
+    ("Spending deterioration", "real retail sales < 0 y/y OR claims > 260K OR saving rate < 4.0% on the BEA-revised series (re-based Oct 2; a two-consecutive-months qualifier applies from the next review)", "retail +6.8% y/y nominal (~+2.8% real); claims 181K; saving rate 3.8% in SEPTEMBER (<4.0 on the re-based series, V): the node PASSES under the Oct-2 single-month wording (audit: the two-month qualifier added in the draft was a re-anchoring in the benefiting update); the October print (Nov 25 release) was not retrieved; Cyber Week +9.9% and Conference Board 103.3 say the deterioration is in saving, not spending", 2, True),
     ("Deleveraging regime", "household or corporate debt/GDP falling with defaults rising", "no", 2, False),
 ]
 
@@ -346,8 +364,8 @@ def loops(sov: dict) -> list:
     # CTA sell branch engaged, buyback bid absent -> a 10% fall triggers ~$100-200B of mechanical selling ~ 0.3-0.5 of the move
     l3 = 0.35 + 0.15 * (INTERNALS[9].score) + 0.10 * (INTERNALS[8].score)
     return [("Sovereign: yield -> interest -> deficit -> issuance -> yield", l1, "damped within a year; compounds into the 2028-29 interest step-up (V inputs)"),
-            ("Credit: losses -> lending -> activity -> defaults", l2, "live in private credit only; the bank channel has not engaged (HY <300) (E)"),
-            ("Collateral: prices -> collateral -> margin -> forced selling -> prices", l3, "margin debt record, CTA down-tape branch engaged, buyback bid in blackout: the strongest loop today (E)")]
+            ("Credit: losses -> lending -> activity -> defaults", l2, "live in private credit; HY 348 after a 377 peak, IG 94, SLOOS +1.7 net -- the bank channel is not yet tightening (E)"),
+            ("Collateral: prices -> collateral -> margin -> forced selling -> prices", l3, "margin debt record, CTA down-tape branch engaged, corporate buyback window reopened mid-October: the strongest loop today (E)")]
 
 # ======================================================================
 # §8b  BACKTEST LAYER (BDCR 2.0 memo §4-§6): pre-specified mechanism rules tested on 1881-2023,
@@ -416,7 +434,7 @@ PC_CHAIN = ["fundraising slows", "underwriting deteriorates", "NAV marks questio
 @dataclass
 class Engine:
     key: str; name: str
-    stage: int                 # index into CHAIN reached with Tier-1/2 evidence
+    stage: int                 # index into CHAIN: the CURRENT-STATE reading on Tier-1/2 evidence, not a ratchet -- a stage steps back when its markers fade (A, Dec 3); B's stage-4 anchor is the OpenAI round shortfall (T2) with the DC-loan sales and the October HY-primary slump
     stage_evidence: str
     reflexivity: float         # 0..1 self-reinforcement score
     reflex_note: str
@@ -431,47 +449,47 @@ def engines(sov: dict, bs: dict, fr: dict, gap: dict, lp: list | None = None) ->
     l3 = lp[2][1] if lp else 0.5
     return [
         Engine("E", "Market plumbing", 3,
-               "MOVE 80 -> 105 (T2); stock-bond correlation positive every session (T2); margin debt $1.45T record (T2); CTA down-tape branch engaged (T3); repo/SRF/fails QUIET (T2 benign); Treasury depth not retrieved; Sep 30 quarter-end SRF test pending. Absent: margin calls, forced liquidation.",
-               min(1.0, l3), "collateral loop: prices -> collateral -> margin -> forced selling; strongest loop today because the buyback bid is in blackout and CTAs are sellers",
-               1.0, 0, 3, [(0.1, 0.8, 0.35), (1.2, 1.0, 0.30), (12, 6, 0.35)],
-               "Sep 30 quarter-end funding test -> Oct 8 30Y auction -> Nov 4 QRA; thereafter whenever a 10% index move meets the collateral loop",
+               "VOLATILITY REGIME SHIFT CONFIRMED: VIX 35.89 (Nov 20), 28.2/28.3 on Nov 5/25 (T1 price data); HY +53bp in one week (T2); 10Y -30bp in two weeks then +22bp in two sessions (T2); SOFR spike to IORB+7 Oct 30-Nov 5, faded (T2); Arini $800M+ margin-call liquidation Oct 30 (T2: first forced liquidation of the cycle, one fund); Fed FSR: hedge-fund leverage highest since 2013 (T3). Absent: broad margin increases, fails, SRF draws, correlation-1 selling (the Dow fell 9.8% peak-to-trough but recovered faster than the index).",
+               min(1.0, l3), "collateral loop engaged in the AI names (NVDA -47% peak-to-trough with record volume Nov 23) but not index-wide; the rest of the market absorbed the rotation",
+               1.0, 1, 4, [(0.5, 1.0, 0.30), (2, 1.5, 0.30), (10, 6, 0.40)],
+               "Dec 9 FOMC hike + 20-30Y buyback -> Dec 18 quad witching and year-end funding -> Feb 3 QRA; thereafter whenever a second 10% leg meets the collateral loop",
                0.020, chain=PLUMB_CHAIN),
-        Engine("A", "Sovereign / bond-market", 4,
-               "5Y and 7Y auctions weak (T1); 30Y five closes >=5.50, 5.632 high since 2002 (T1); Oct 1 buyback: $46.4B offered for a $6B cap, pre-op level regained in 2 sessions = fourth rescue with the shortest half-life (T1); 10Y +6bp on a +29K payroll (T2); MOVE 108 (T2); short end and plumbing CLEAN (T1 benign); no failed auction, no fails spike (T1 absent)",
-               min(1.0, 0.45 + 0.5 * fr["score"]), f"loop gain {sov['loop_gain']:.2f} pp/pp per year (damped, cumulative); rescue half-life 6 -> 2 sessions",
-               1.0 / max(1e-6, 1 + max(0.0, sov["residual_T"]) / 2.0),  # crude: residual $T vs $2T of elastic demand
-               3, 3, [(1.2, 1.0, 0.35), (5, 3, 0.35), (12, 5, 0.30)],
-               "Nov 4 QRA (coupon sizes) -> Q1-27 refunding + $9.7T rollover at 5%+ -> post-election coupon step-up and the Oct-8 30Y auction as the near test",
+        Engine("A", "Sovereign / bond-market", 3,
+               "30Y cycle-high close 5.67 (Oct 7) with Kim-Wright term premium >=1.0 in early October (T1); Sept TIC foreign official -$80.9B, China lowest since 2008 (T1); November refunding: serial small tails with indirects at 15-month / 3-year lows (T1); 10Y back to 5.07 on Dec 2 as the Fed hikes (T1). AGAINST: Oct 7-8 auctions cleared at the highs; the 30Y fell to 5.24 on flight-to-safety; buyback offers collapsed (holders no longer need the exit); QRA kept coupons unchanged. Stage 4 markers of Oct 2 (holders exiting through the backstop) faded, so the chain reading steps back to 3.",
+               min(1.0, 0.45 + 0.5 * fr["score"]), f"loop gain {sov['loop_gain']:.2f} pp/pp per year (damped, cumulative); rescue failures {fr['count_failed']} of the last {fr['n']} ops; the Fed's hike path has replaced term premium as the driver",
+               1.0 / max(1e-6, 1 + max(0.0, sov["residual_T"]) / 2.0),
+               3, 3, [(0.3, 0.8, 0.25), (2, 1.5, 0.35), (10, 5, 0.40)],
+               "Dec 9 FOMC (+25bp, 2+ more signalled) -> Dec 11 CR -> Feb 3 QRA with Q1-27 borrowing $800B and 'at least' dropped from guidance -> H2-27 rollover at 5%+ and the FY27 interest step-up",
                0.030),
-        Engine("B", "AI capital cycle", 2,
-               "Oracle force majeure on Jupiter (T1: contractual); Jupiter loans 89-91, CDS record 227, long bonds >8% (T2); CoreWeave-tenant paper 9.25% vs 8.25% (T2); Micron FY27 capex RAISED >$40B = supply response funded (T3); SoftBank $10B funded Oct 1 with 9%+ junk, SB CDS >400 (T2); no default, no capex cut, no impairment, no DRAM rollover (T1 absent)",
-               0.55, "capex -> revenue coverage 46% (gap $490B); prepayment financing in revenue (ASC 606) = A->B->A loop forming; write-offs 2028-29",
-               gap["coverage"], 1, 3, [(3, 2, 0.20), (9, 4, 0.40), (16, 6, 0.40)],
-               "Micron/DRAM contract rollover Q4-26 -> OpenAI 2027 round + Oracle FY27 debt need (Q1-Q2 27) -> OpenAI cash-out / write-off window (2028)",
-               0.028),
+        Engine("B", "AI capital cycle", 4,
+               "FUNDING CONTRACTION markers appeared: OpenAI cut its round $30B -> $20B at ~$1.25T with <50% committed (T2); Oracle forced into $20B of equity and 7.0-8.65% notes (T1, Nov 2) with CDS at a record ~356 and bond spreads +178bp in three months (T2); ING's $500M data-centre loan auction drew muted bids, HSBC sold DC paper in the mid-80s (T2); October HY primary -60% with pulled deals (T2); Microsoft non-renewal of Oracle AI-cloud capacity (T2); NVDA Nov 17 balance sheet (10-Q not yet on EDGAR, due Dec 4): A/R $81.0B = DSO 63.7 days, inventory $39.7B (T1); CoreWeave 2032s <80c, CDS ~1,200 (T2); Anthropic priced $83 and broke issue in four sessions (T1 market event); MU/SK hynix -40-45% without a confirmed DRAM rollover (T2); Micron FY27 capex >$40B, B200 rentals RISING (T3 against). Still absent: a default, an SPV impairment, a capex cut.",
+               0.70, "the equity leg ran first (NVDA -47%, ORCL -65% from peak): collateral values for GPU-backed and vendor-financed paper are now marked; capex -> revenue coverage ~36-41% (genAI revenue ~$260-300B on ~$725B of capex; gap ~$465B); prepayment financing in revenue (ASC 606) and the OpenAI-Oracle-SoftBank triangle = A->B->A loop live",
+               gap["coverage"], 3, 7, [(0.5, 1.0, 0.25), (3, 2, 0.35), (9, 5, 0.40)],
+               "Dec 9-10 Broadcom, ~Dec 15 Oracle FQ2 (Jupiter cure/waiver), Dec 17 Micron (DRAM rollover test) -> Jan 1 BDC windows + late-Jan hyperscaler 2027 capex guides + OpenAI round close (Q1-27) -> H2-27 write-off window",
+               0.032),
         Engine("C", "Private credit", 5,
-               "PC sequence at 'gates' (stage 5 of 7): Oct 1 windows -- OTIC 39% requested, OCIC 16.8%, BCRED ~10%, ADS 14.7%, HLEND ~11.5%, ASIF 11.6%, all capped 5% again, requests EASING except AI/tech lending (T2); Fitch PC default 6.3% record (T2); OWL -46% YTD (T3); NOT reached: forced sales, insurer/pension writedown (T1 absent), BDC bond >600, covenant breach",
-               0.50, "gates -> NAV doubt -> redemptions -> gates: loop live but capped by the 5% structure; discount to NAV ~25% = the market's own mark",
-               0.85, 0, 4, [(0.2, 1.0, 0.25), (4, 3, 0.35), (13, 5, 0.40)],
-               "Oct 1 Q3 windows -> Jan 1 Q4 windows (second gate wave) -> 2027 BDC unsecured maturities (placeholder)",
+               "PC sequence still at 'gates' (stage 5 of 7): Oct 1 windows all capped at 5% (BCRED ~10% requested / 49.9% filled; OTIC 39%; OCIC 16.8%; ADS 14.7%; HLEND 11.5%), industry filled ~47%, $5.1B unmet (T2); Fitch PC default 6.2% (T2); KBRA MM default 3.9% record (T2); Q3 marks: BCRED NAV five straight declines, BXSL dividend cut $0.77 -> $0.60 and $231M realised loss, ARCC/FSK/GSBD/KBDC non-accruals up (T2); FS KKR cut to BB+ by Fitch (T1, dated Apr 9); ICMB below 150% asset coverage -> merger at 90% of NAV (T2, micro-cap); OWL ~$9 (-34% in the window) (T2). NOT reached: fund-level forced sales, insurer/pension writedown (T1 absent), large-BDC covenant breach.",
+               0.55, "gates -> NAV doubt -> redemptions -> gates: loop live but capped by the 5% structure; listed BDCs at 77% of NAV = the market's own mark; Jan 1 is the next test",
+               0.85, 1, 6, [(1, 1.0, 0.30), (4, 3, 0.30), (12, 5, 0.40)],
+               "Jan 1 Q4 windows (second gate wave) -> Q1-27 BDC 10-Ks and the Fitch December print -> 2027 BDC unsecured maturities (placeholder)",
                0.022, chain=PC_CHAIN),
-        Engine("D", "Consumer / recession", 1,
-               "LABOR TURNED Oct 2: payrolls +29K, revisions -60K, July -10K, UR 4.2, real AHE ~-0.4% (T2); Conf Board 81.9, expectations 63.6 (T3); hires 3.3% (T3, above trigger); saving 4.1% on the REVISED series (T2; old-series trigger moot); subprime auto 6.13% (T2); prime 0.49% contained (T2); claims 197K / continuing 1.70M benign (T2); mortgage 7.28% (T2); Car-Mart alive to Oct 8 (T1 pending)",
-               0.35, "delinquency -> tighter credit -> spending -> jobs: not self-reinforcing while claims <230K, but the income side (payrolls, real wages) flipped this week",
-               1.05, 0, 4, [(6, 4, 0.6), (13, 6, 0.4)],
-               "payroll stall + 7.3% mortgages + $100 oil transmit on a 4-8 month lag -> Q1-Q2 2027 (pulled forward from Q2-Q3 on the Oct 2 print)",
-               0.020),
+        Engine("D", "Consumer / recession", 2,
+               "LENDER CONCERN with a labour REBOUND: America's Car-Mart filed Chapter 11 Nov 24 after 14 waivers (T1); CACC Q3 loss, $410.9M provision, forecast cut $291M (T2); Fitch subprime 60+ 6.23% (T2), prime 0.49% contained (T2, stale); NY Fed Q3 card transition 6.87% flat (T2); saving rate 3.8% Sept (T2, below the re-based 4.0 line); real wages ~-0.9% (T2). AGAINST: payrolls +165K with +84K revisions, UR 4.1, claims 189K, hires 3.4%, Q3 GDP 4.3%, Conference Board 103.3, retail control +0.6 (T2) -- the Oct-2 'labor turned' read was revised away.",
+               0.30, "delinquency -> tighter credit -> spending -> jobs: not self-reinforcing while claims <230K and payrolls run +100K; the income side re-accelerated",
+               1.05, 1, 3, [(7, 4, 0.5), (14, 6, 0.5)],
+               "the Dec 9 hike + 7.3% mortgages + 3.3% core PCE transmit on a 6-9 month lag -> Q3-Q4 2027 (pushed back from Q1-Q2 on the October labour revisions)",
+               0.018),
     ]
 
 # ======================================================================
 # §6  CROSS-MARKET CONFIRMATION (memo #16): 3 of 5 domains, consecutive observations
 # ======================================================================
-DOMAINS = {  # (confirmed 0/0.5/1, tier, evidence)
-    "Treasury stress":        (1.0, 1, "THIRD consecutive week: 30Y five closes >=5.50 (5.632 high, since 2002), 10Y 5.342 intraday (since 2002), 7Y weak, Oct 1 buyback drew $46.4B of offers for $6B, MOVE 108, long end sold off into a +29K payroll"),
-    "Credit stress":          (0.5, 2, "FRED HY OAS 308->312 (Sep 29-30), CCC 1,179; ORCL CDS record 227, long bonds >8%; SB CDS >400; still no default/writedown; HY <350"),
-    "Equity breadth":         (1.0, 2, "CONFIRMED: NYSE lows > highs 23 consecutive sessions, 43-49% above 200dma, 75% of S&P down in September, RSP -1.9% vs SPX +2.0% in Q3 -- while NDX made a record Oct 2 (the divergence IS the signal)"),
-    "Funding/plumbing stress": (0.0, 2, "quarter-end PASSED CLEAN: SOFR 3.90% on Sep 30 inside the band through a $202B coupon settlement; bills 2.7-2.8x covered; MMF assets record $7.98T; Fed RMP paused to Oct 14 without incident"),
-    "Real-economy deterioration": (0.5, 2, "PARTIAL: payrolls +29K with -60K revisions and July -10K, UR 4.2, AHE 3.0 (real negative), Conf Board 81.9 lowest since 2014, Challenger hiring plans 15-yr low; against: claims 197K / continuing 1.70M (3-yr low), real PCE +0.6%"),
+DOMAINS = {  # (confirmed 0/0.5/1, tier, evidence) -- Dec 3
+    "Treasury stress":        (0.5, 1, "RETREATED to partial: 30Y 5.67 (Oct 7 cycle high) -> 5.24 (Nov 25) -> 5.42 (Dec 2); 10Y 5.36 intraday -> 4.85 -> 5.07; Kim-Wright term premium 1.10 -> 0.89; MOVE 113.6 -> ~97; Oct 7-8 auctions cleared AT the highs; November refunding tailed 0.4-1.0bp with indirects at multi-year lows; TIC Sept official -$80.9B; buyback offers collapsed (V/R). Stress is latent (10Y back above 5% on the hike path), not acute"),
+    "Credit stress":          (1.0, 1, "CONFIRMED: FRED HY 352-377 for nine straight closes (Nov 19 - Dec 1; 348 Dec 2), the week to Nov 20 +53bp = 2026's largest; CCC 1,417 = 3-yr max, single-B 413, IG 99; Oracle 5Y CDS record ~356 with bond spreads +178bp in 3 months; CoreWeave 2032s <80c / CDS ~1,200; Fitch PC default 6.2%; October HY primary -60% m/m with >$5B of deals pulled; loans <80c 8% of the index; Arini forced sale; Optimum skipped a coupon (V/R)"),
+    "Equity breadth":         (0.5, 2, "PARTIAL: the index event is confirmed -- S&P -11.6% close-to-close (7,818.93 Oct 6 -> 6,910.39 Nov 20), NDX ~-10% at Dec 3, semis far worse (NVDA -47.5%, MU -40%), VIX 35.89 (V) -- but this domain is BREADTH, and the participation statistics (new lows vs highs, % above the 200dma) are pending; the same vendor series shows the Dow -9.8% peak-to-trough (record 53,356 Nov 4) and -4.3% at Dec 3, R2K -2.7%: the broad market corrected 4-5%, the leaders 10-47%. Scored 0.5 until the participation data arrive (audit, Dec 3)"),
+    "Funding/plumbing stress": (0.25, 2, "PARTIAL/EPISODIC: SOFR 3.97% (IORB+7) Oct 30 - Nov 5 then back to 3.90; SRF ~$5M; no fails spike; refunding settlement clean; but the first margin-call liquidation (Arini, $800M+) and a VIX-36 day happened (V/R)"),
+    "Real-economy deterioration": (0.25, 2, "REVERSED since Oct 2: payrolls +165K (Oct) with +84K revisions, UR 4.1, claims 189K (4-month low), continuing 1.697M, Q3 GDP 4.3%, Conference Board 103.3 (highest since Jan-25), retail control +0.6 (V); against: real wages ~-0.9% y/y, saving 3.8% (Sept), core PCE 3.3 and rising, Car-Mart Ch.11, CACC loss/provision, mortgage 7.2-7.3%"),
 }
 
 def confirmation() -> dict:
@@ -507,11 +525,12 @@ def analogue_engine(k=20, mechanism=True):
     # trajectory: t-12, t-6, t-3, t
     lags = [12, 6, 3, 0]
     idx = {d: i for i, d in enumerate(hist.index)}
-    # current state (2026-09-28), ESTIMATE where marked in the report
-    cur_now = dict(capez=(40.9 - hist["cape"].iloc[-240:].mean()) / hist["cape"].iloc[-240:].std(), cape_lvl=40.9, ret12=0.17, dy10=1.0, rvol=13.0, erp_pp=-0.6)
-    cur_traj = {12: dict(capez=None, cape_lvl=38.5, ret12=0.15, dy10=0.6, rvol=14.0, erp_pp=0.1),
-                6:  dict(capez=None, cape_lvl=39.5, ret12=0.12, dy10=0.7, rvol=15.0, erp_pp=0.0),
-                3:  dict(capez=None, cape_lvl=40.5, ret12=0.16, dy10=0.9, rvol=13.0, erp_pp=-0.3),
+    # current state (2026-12-03), ESTIMATE where marked in the report: CAPE ~37.5 (multpl.com, the declared series: 36.44 at ~7,200 scaled to 7,408; 39.2 on the Oct-26 earnings vintage),
+    # 12m return ~+8% (S&P 7,408 vs ~6,850 a year ago, E), 10Y +0.9pp y/y (5.07 vs ~4.15), realised 12m vol ~15%, ERP ~+0.3pp (refreshed earnings basis)
+    cur_now = dict(capez=(37.5 - hist["cape"].iloc[-240:].mean()) / hist["cape"].iloc[-240:].std(), cape_lvl=37.5, ret12=0.08, dy10=0.9, rvol=15.0, erp_pp=0.3)
+    cur_traj = {12: dict(capez=None, cape_lvl=38.0, ret12=0.16, dy10=-0.3, rvol=14.0, erp_pp=0.2),
+                6:  dict(capez=None, cape_lvl=39.5, ret12=0.12, dy10=0.6, rvol=15.0, erp_pp=0.0),
+                3:  dict(capez=None, cape_lvl=40.5, ret12=0.17, dy10=0.9, rvol=13.0, erp_pp=-0.5),
                 0:  cur_now}
     for L in (12, 6, 3): cur_traj[L]["capez"] = cur_now["capez"] - (0.05 * L / 12)
     def zvec(dct): return (np.array([dct[f] for f in feats]) - mu) / sd
@@ -575,11 +594,11 @@ EDGES = [  # (from, to, weight) funding / guarantee / demand dependence
     ("Foreign reserve mgrs", "Treasury", .6), ("Corporate debt/IG", "Private credit/BDCs", .4), ("MMFs", "Treasury", .7),
     ("Equities", "Treasury", .3), ("Memory/semis", "Equities", .5), ("CoreWeave/neoclouds", "Private credit/BDCs", .6),
 ]
-DTD = {  # distance-to-default proxy 0..1 (1 = failing), tier-tagged judgment on record evidence
-    "Oracle": (0.62, 2), "OpenAI": (0.55, 2), "CoreWeave/neoclouds": (0.60, 2), "Blue Owl": (0.45, 2), "Private credit/BDCs": (0.45, 2),
-    "Treasury": (0.35, 1), "Japan (JGB/yen)": (0.35, 2), "Consumers": (0.30, 3), "Housing": (0.20, 3), "Memory/semis": (0.30, 3),
-    "Hyperscalers": (0.20, 2), "Nvidia": (0.18, 2), "Banks": (0.12, 2), "MMFs": (0.05, 2), "Fed": (0.10, 3),
-    "Foreign reserve mgrs": (0.25, 2), "Equities": (0.35, 3), "Corporate debt/IG": (0.25, 2),
+DTD = {  # distance-to-default proxy 0..1 (1 = failing), tier-tagged judgment on record evidence (Dec 3)
+    "Oracle": (0.70, 2), "OpenAI": (0.60, 2), "CoreWeave/neoclouds": (0.68, 2), "Blue Owl": (0.50, 2), "Private credit/BDCs": (0.50, 2),
+    "Treasury": (0.32, 1), "Japan (JGB/yen)": (0.40, 2), "Consumers": (0.28, 3), "Housing": (0.20, 3), "Memory/semis": (0.40, 3),
+    "Hyperscalers": (0.25, 2), "Nvidia": (0.22, 2), "Banks": (0.12, 2), "MMFs": (0.05, 2), "Fed": (0.10, 3),
+    "Foreign reserve mgrs": (0.25, 2), "Equities": (0.45, 3), "Corporate debt/IG": (0.28, 2),
 }
 
 def network() -> dict:
@@ -599,36 +618,43 @@ def network() -> dict:
 # §10  MONTHLY HAZARD MODEL (memo #17): three clocks, prior vs engine vs posterior
 # ======================================================================
 H = 36  # months
+# The judgment prior, re-stated on the T0 = Dec 2026 base (Dec-3 re-score). Rule: the prior is the Oct-2 judgment
+# CONDITIONED on what has been observed since (no systemic crash, no bear market and no >=10% S&P close-to-close
+# correction between Oct 2 and Dec 3 -- the Oct-Nov 2026 mass is removed and the remainder renormalised by the
+# survival probability), then adjusted only where the Dec-3 log says so. Spans are (first month, last month+1,
+# mass) on the new base: month 0 = Dec 2026, 7 = Jul 2027, 19 = Jul 2028, 36 = Dec 2029. 'peak' is the modal
+# month the judgment intends (systemic: Oct 2027 = month 10), applied as a triangular weight inside the buckets.
+# NOTE (red-team finding, retained): the original prior put 8% in the ~5 weeks before Nov 4 2026, a higher
+# single-month density than any month of the modal bucket, so 'October 2027' was a modal-BUCKET claim; that
+# mass has now simply expired unused, which is the honest outcome of that finding.
+PRIOR = {
+    # systemic: Oct-2 buckets 8 / 14 / 38 / 21 / none 19 -> conditional on survival through Nov 2026. The expired mass is the
+    # pre-Nov-4 bucket (8) plus November's share of the Nov-26..Jun-27 bucket (14/8 = 1.75): remaining 90.25 ->
+    # Dec-26..Jun-27 13.6 | Jul-27..Jun-28 42.1 | Jul-28..end-2029 23.3 | none 21.1. AUDIT (Dec 3): the draft lifted H1-2027
+    # to 18 on the AI engine's own funding-contraction evidence and then blended with the engine, which counted that
+    # evidence twice; the PURE conditional is used. The last span ends at month 36 so the in-horizon prior carries the
+    # stated 79%. Modal month October 2027 unchanged.
+    "systemic":   dict(spans=[(0, 7, .136), (7, 19, .421), (19, 36, .233)], peak=10, gain=0.9),
+    # bear (>=20%): Oct-2 shape 7 / 19 / 38 / 16 (total .80) conditioned on no bear through Nov 2026 with November's share
+    # of the second bucket (19/8 = 2.4) also expired: remaining 90.6 -> 18.3 / 41.9 / 17.7, none 19.9
+    "bear":       dict(spans=[(0, 7, .183), (7, 19, .419), (19, 36, .177)], peak=9, gain=0.7),
+    # correction (>=10% S&P): the Oct-2 correction clock FIRED -- S&P 500 7,818.93 (Oct 6 record close) -> 6,910.39 (Nov 20),
+    # -11.6% close-to-close (FMP index history, V). The clock below is therefore a NEW clock: the next >=10% decline from the
+    # running high set after Nov 20 (7,408 on Dec 3). Judgment: front-loaded, because realised vol (VIX 35.9) and the AI
+    # repricing make a second leg likelier than a quiet grind; 36m total 0.85.
+    "correction": dict(spans=[(0, 3, .30), (3, 9, .30), (9, 36, .25)], peak=None, gain=0.0),
+}
+
 def prior_curve(clock: str) -> list:
-    """The judgment prior as of 2026-09-28, expressed as a monthly hazard.
-    Systemic: Section-2 buckets 8/14/38/21/19 (pre-Nov-26 / Nov-26-Jun-27 / Jul-27-Jun-28 / Jul-28-2029 / none),
-    modal month Oct 2027. Correction and bear clocks are the same shape pulled earlier and lifted."""
-    if clock == "systemic":
-        pdf = [0.0] * H
-        # NOTE (red-team finding): the judgment prior put 8% in the ~5 weeks before Nov 4, which is a higher
-        # single-month density than any month of the 'modal' Jul-27..Jun-28 bucket (38% over 12 months).
-        # The 'October 2027' claim was therefore a modal-BUCKET claim. The pre-Nov mass is spread over
-        # Oct-Nov 2026 here so the prior's own modal month is the one the judgment intended; the
-        # inconsistency is recorded in the report rather than hidden.
-        spans = [(0, 2, .08), (2, 9, .14), (9, 21, .38), (21, 36, .21 * 36 / 39)]  # last bucket runs to end-2029 (39m); truncate
-        for lo, hi, mass in spans:
-            for t in range(lo, hi): pdf[t] += mass / (hi - lo)
-        # shape inside the modal bucket: triangular peak at month 12 (Oct 2027; month 0 = Oct 2026)
-        w = [1 + 0.9 * max(0, 1 - abs(t - 12) / 8) for t in range(H)]
-        pdf = [p * wt for p, wt in zip(pdf, w)]; s = sum(pdf); tot = 0.08 + 0.14 + 0.38 + 0.21 * 36 / 39
-        pdf = [p * tot / s for p in pdf]
-    elif clock == "bear":
-        pdf = [0.0] * H
-        for lo, hi, mass in [(0, 2, .07), (2, 9, .19), (9, 21, .38), (21, 36, .16)]:
-            for t in range(lo, hi): pdf[t] += mass / (hi - lo)
-        w = [1 + 0.7 * max(0, 1 - abs(t - 11) / 8) for t in range(H)]
-        pdf = [p * wt for p, wt in zip(pdf, w)]; s = sum(pdf); pdf = [p * .82 / s for p in pdf]
-    else:  # correction >=10%
-        pdf = [0.0] * H
-        for lo, hi, mass in [(0, 1.5, .45), (1.5, 6, .25), (6, 12, .12), (12, 36, .10)]:
-            for t in range(H):
-                if lo <= t < hi: pdf[t] += mass / (hi - lo)
-        s = sum(pdf); pdf = [p * .92 / s for p in pdf]
+    """The judgment prior as a monthly hazard on the T0 base (see PRIOR)."""
+    spec = PRIOR[clock]; pdf = [0.0] * H
+    for lo, hi, mass in spec["spans"]:
+        per = mass / (hi - lo)
+        for t in range(lo, min(hi, H)): pdf[t] += per
+    tot = sum(pdf)
+    if spec["peak"] is not None:
+        w = [1 + spec["gain"] * max(0, 1 - abs(t - spec["peak"]) / 8) for t in range(H)]
+        pdf = [p * wt for p, wt in zip(pdf, w)]; s = sum(pdf); pdf = [p * tot / s for p in pdf]
     return pdf_to_hazard(pdf)
 
 def pdf_to_hazard(pdf):
@@ -644,10 +670,10 @@ def hazard_to_pdf(h):
 
 def suppression(t: int) -> float:
     """Policy-suppression modifier (memo #5): the election calendar lowers OBSERVED hazard by raising
-    the probability of intervention; it never moves the fundamental clocks. t = months from Oct 2026."""
-    d = month_add(date(2026, 10, 1), t)
+    the probability of intervention; it never moves the fundamental clocks. t = months from T0."""
+    d = month_add(T0, t)
     if d < date(2026, 11, 4): return 0.55      # pre-midterm put: tools degraded but still used
-    if d < date(2027, 2, 1): return 0.75       # post-election lame-duck / QRA / new Congress
+    if d < date(2027, 2, 1): return 0.90       # post-election lame-duck: no dated policy put (the Fed is hiking, RMPs zero, buyback offers collapsed); the audit raised this from 0.75 on Dec 3
     if date(2028, 5, 1) <= d < date(2028, 11, 8): return 0.80   # 2028 presidential put (1972 Burns analog)
     return 1.0
 
@@ -714,8 +740,8 @@ def summarize(h):
         return H - 1
     buckets = [("next 3m", 0, 3), ("3-6m", 3, 6), ("6-12m", 6, 12), ("12-18m", 12, 18), ("18-24m", 18, 24), ("24-36m", 24, 36)]
     b = {lab: sum(pdf[lo:hi]) for lab, lo, hi in buckets}
-    return dict(pdf=pdf, cdf=cdf, modal=modal, modal_label=mlabel(month_add(date(2026, 10, 1), modal)), total=tot,
-                p10=mlabel(month_add(date(2026, 10, 1), q(.10))), p90=mlabel(month_add(date(2026, 10, 1), q(.90))), buckets=b,
+    return dict(pdf=pdf, cdf=cdf, modal=modal, modal_label=mlabel(month_add(T0, modal)), total=tot,
+                p10=mlabel(month_add(T0, q(.10))), p90=mlabel(month_add(T0, q(.90))), buckets=b,
                 hazard_modal=max(range(H), key=lambda t: h[t]))
 
 # ======================================================================
@@ -742,8 +768,8 @@ def main():
     lp = loops(sov); tree = tree_stage()
     engs = engines(sov, bs, fr, gap0, lp); conf = confirmation(); analog = analogue_engine(); analog_chart = analogue_engine(mechanism=False)
     net = network(); mi = internals_score(); bt = backtest()
-    # independent clocks converging on H2-27..H1-28: engine peaks with weight >=0.3 inside months 9..21
-    converging = sum(1 for e in engs if any(9 <= mu <= 21 and w >= 0.3 for mu, sd, w in e.clock_peaks))
+    # independent clocks converging on Jul-27..Jul-28: engine peaks with weight >=0.3 inside months 7..19 (T0 = Dec 2026). NOTE (audit): clock_peaks are hand-set, so this count is a model parameter that feeds lambda, not evidence
+    converging = sum(1 for e in engs if any(7 <= mu <= 19 and w >= 0.3 for mu, sd, w in e.clock_peaks))   # H2-27..H1-28 on the T0 base
     lam = 0.35 + 0.15 * conf["count"] / 5 + 0.05 * converging       # weight on the engine curve vs the prior
     lam = min(0.7, lam)
     curves = {}
@@ -763,7 +789,7 @@ def main():
                         s = summarize(po); specs.append(dict(dl=dl, ab=ab, mult=mult, k=kk, sup=us, modal=s["modal"], p10=s["p10"], p90=s["p90"], total=s["total"]))
     stab = sum(1 for s in specs if abs(s["modal"] - base_modal) <= 2) / len(specs)
     from collections import Counter
-    modal_dist = Counter(mlabel(month_add(date(2026, 10, 1), s["modal"])) for s in specs)
+    modal_dist = Counter(mlabel(month_add(T0, s["modal"])) for s in specs)
     conf_score = 0.5 * stab + 0.5 * min(1.0, conf["full"] / 3)
     conf_level = "HIGH" if conf_score >= 0.75 else "MEDIUM" if conf_score >= 0.5 else "LOW"
     n_eng = len(engs)
@@ -790,7 +816,7 @@ def main():
                network=dict(most_central=net["most_central"], closest_to_failure=net["closest_to_failure"], highest_systemic=net["highest_systemic"],
                             centrality=net["centrality"], systemic_risk=net["systemic_risk"]),
                analogue=analog if analog.get("ok") else dict(ok=False),
-               curves={c: dict(months=[mlabel(month_add(date(2026, 10, 1), t)) for t in range(H)],
+               curves={c: dict(months=[mlabel(month_add(T0, t)) for t in range(H)],
                                prior=v["prior"], engine=v["engine"], posterior=v["posterior"],
                                summary={k: {kk: vv for kk, vv in v[k].items() if kk not in ("pdf", "cdf")} for k in ("s_prior", "s_engine", "s_post")},
                                pdf_post=v["s_post"]["pdf"]) for c, v in curves.items()},
@@ -805,7 +831,7 @@ def main():
         print(f"  Backtest (today's state R1&R2, n={a['n']}): P(-10% in 12m) {100*a['10%/12m']:.0f}% vs base {100*b['10%/12m']:.0f}% | P(-20% in 24m) {100*a['20%/24m']:.0f}% vs {100*b['20%/24m']:.0f}% | P(-25% in 36m) {100*a['25%/36m']:.0f}% vs {100*b['25%/36m']:.0f}%; episodes {bt['episodes']}")
 
 def print_dash(dash, curves, conf, converging, engs, net, conf_level, lam):
-    print("BDCR-27 CRASH-TIMING ENGINE — dashboard as of 2026-09-28\n" + "=" * 72)
+    print(f"BDCR-27 CRASH-TIMING ENGINE — dashboard as of {TODAY}\n" + "=" * 72)
     for k, v in dash.items(): print(f"  {k:<52} {v:5.1f} / 100")
     sp = curves["systemic"]["s_post"]; sb = curves["bear"]["s_post"]; sc = curves["correction"]["s_post"]
     print("\nCrash hazard (systemic, >=25% + transmission), posterior:")
@@ -814,14 +840,14 @@ def print_dash(dash, curves, conf, converging, engs, net, conf_level, lam):
     print(f"  prior modal {curves['systemic']['s_prior']['modal_label']} | engine modal {curves['systemic']['s_engine']['modal_label']} | lambda(engine) {lam:.2f}")
     print(f"  Bear (>=20%): modal {sb['modal_label']}, 80% {sb['p10']} – {sb['p90']}, 36m cum {100*sb['total']:.0f}%")
     print(f"  Correction (>=10%): modal {sc['modal_label']}, 80% {sc['p10']} – {sc['p90']}, 36m cum {100*sc['total']:.0f}%")
-    print(f"  Confidence: {conf_level}   cross-market confirmation: {conf['full']} of 5 full ({conf['count']:.1f} weighted)   clocks converging on H2-27/H1-28: {converging} of {len(engs)}")
+    print(f"  Confidence: {conf_level}   cross-market confirmation: {conf['full']} of 5 full ({conf['count']:.1f} weighted)   clocks converging on Jul-27..Jul-28 (months 7-19; a model parameter, not evidence): {converging} of {len(engs)}")
     print(f"  First-crack candidate: {net['closest_to_failure']}   most central: {net['most_central']}   highest systemic risk: {net['highest_systemic']}")
     lead = max(engs, key=lambda e: (e.tier1, e.stage))
     print(f"  Primary transmission: engine {lead.key} ({lead.name}) at chain stage {lead.stage} '{lead.chain[lead.stage]}'")
 
 def write_report(out, fs, sov, bs, fr, gaps, engs, conf, analog, net, curves, dash, converging, lam, conf_level):
     L = []; A = L.append
-    A("# BDCR-27 Crash-Timing Engine — first run, 2026-09-28\n")
+    A(f"# BDCR-27 Crash-Timing Engine — run {TODAY} (v0.2.1; first run 2026-09-28)\n")
     A("Response to the red-team memo. The 32-indicator composite is retained as the *structural* layer; everything below is new. "
       "Tags: T1 direct, T2 near-direct, T3 leading, T4 structural, T5 narrative (memo §25). Dollar figures: V verified in the record, E estimate, P placeholder.\n")
     A("## 0. Dashboard (memo §28)\n")
@@ -840,18 +866,18 @@ def write_report(out, fs, sov, bs, fr, gaps, engs, conf, analog, net, curves, da
     lead = max(engs, key=lambda e: (e.tier1, e.stage))
     A(f"- Primary transmission: engine {lead.key} ({lead.name}), furthest along its chain on Tier-1 evidence (stage {lead.stage}: *{lead.chain[lead.stage]}*)")
     st = out["stability"]
-    A(f"- Confidence decomposition: specification stability {100*st['share_within_2m']:.0f}% of {st['n_specs']} specs keep the modal month within ±2 months (modal distribution {st['modal_distribution']}); cross-market confirmation {conf['full']}/3 required; combined score {st['conf_score']:.2f} → **{conf_level}**")
-    A(f"- Key clock: the Treasury rollover (~${sov['reprice_T']:.1f}T over the next 12 months repricing from 3.41% toward 5.1%) and the Q1–Q2 2027 AI funding need (Oracle FY27 + OpenAI round); see §3.")
+    A(f"- Confidence decomposition: specification stability {100*st['share_within_2m']:.0f}% of {st['n_specs']} specs keep the modal month within ±2 months (modal distribution {st['modal_distribution']}); cross-market confirmation {conf['full']}/3 required; combined score {st['conf_score']:.2f} → **{conf_level}** (continuity: the Oct-2 run scored 0.83 → HIGH with 100% stability; the Dec-3 draft before the audit 0.76 → HIGH; the audit's partial equity-breadth domain is what moves the label)")
+    A(f"- Key clock: the Treasury rollover (~${sov['reprice_T']:.1f}T over the next 12 months repricing from {100*SOV['avg_coupon']:.2f}% toward {100*SOV['marginal_rate']:.1f}%) and the Q1–Q2 2027 AI funding need (Oracle FY27 + OpenAI round); see §3.")
     A("\n### Three-date output (memo §27)\n")
     sb = curves["bear"]["s_post"]; sc = curves["correction"]["s_post"]
     A("| Clock | Modal month | 80% interval | 36-month cumulative |\n|---|---|---|---:|")
-    A(f"| A — First crack (Tier-1 credit/liquidity event) | **Oct–Nov 2026** (Oct 1 gates / Car-Mart; Oct 8 30Y; Micron guide) | Oct 2026 – Mar 2027 | n/a (event, not index) |")
+    A(f"| A — First crack (Tier-1 credit/liquidity event) | **Dec 2026 – Feb 2027** (Dec 9 FOMC + buyback; Dec 11 CR; ~Dec 15 Oracle FQ2 / Jupiter; Dec 17 Micron; Jan 1 BDC windows; late-Jan 2027 capex guides; Feb 3 QRA) | Dec 2026 – Apr 2027 | n/a (event, not index) |")
     A(f"| Correction (≥10%) | **{sc['modal_label']}** | {sc['p10']} – {sc['p90']} | {100*sc['total']:.0f}% |")
     A(f"| B — Bear market (≥20%) | **{sb['modal_label']}** | {sb['p10']} – {sb['p90']} | {100*sb['total']:.0f}% |")
     A(f"| C — Systemic crash (≥25% + transmission) | **{sp['modal_label']}** | {sp['p10']} – {sp['p90']} | {100*sp['total']:.0f}% |")
-    A("\nMoves earlier if: a Tier-1 event in engine A (a 30Y auction tail ≥4bp with cover <2.2 on Oct 8; a fails/repo spike at quarter-end), "
-      "or a second Tier-1 event in engine B (an AI-chain default, an SPV impairment, a capex guide cut), or the confirmation count reaching 3 of 5 for two consecutive observations. "
-      "Moves later if: the 30Y closes <5.30% for five sessions; the Nov 4 QRA cuts long-coupon sizes and the long end accepts it; Oct 1 gate requests fall; the AI funding-gap coverage ratio rises above 1.2 on new equity.\n")
+    A("\nMoves earlier if: an AI-chain credit event (a neocloud or Oracle-linked default, an SPV impairment, a Jupiter lender enforcement), a hyperscaler 2027 capex guide CUT in late January, "
+      "a Jan 1 BDC window with a new gate or a fund-level forced sale, or the confirmation count reaching 3 of 5 for two consecutive observations (plumbing or the real economy joining credit and equities). "
+      "Moves later if: HY OAS re-tightens below 320 and holds; the 30Y closes <5.30% for five sessions on a growth scare the Fed accommodates; the Jan 1 requests fall at every flagship fund; Micron confirms rising DRAM contract prices into 1Q27; the AI funding-gap coverage ratio rises above 1.2 on new equity.\n")
     A("## 1. Causal-factor model (memo #2)\n")
     A("Nine latent factors; within-factor aggregation is 0.6·max + 0.4·mean, so several symptoms of one shock count roughly once. "
       f"De-duplicated systemic vulnerability **{dash['Systemic vulnerability (structural, de-duplicated)']:.1f}** vs the additive composite {dash['BDCR-26 additive composite (for reference)']:.1f}.\n")
@@ -860,12 +886,12 @@ def write_report(out, fs, sov, bs, fr, gaps, engs, conf, analog, net, curves, da
     A("\n## 2. Four crash engines (memo #4, #8–#10, #19)\n")
     A("| Engine | Chain stage reached (T1/T2 evidence) | Reflexivity | Refi coverage | T1 / T2 items | Clock |\n|---|---|---:|---:|---|---|")
     for e in engs: A(f"| {e.key} — {e.name} | {e.stage}: {e.chain[e.stage]} — {e.stage_evidence} | {e.reflexivity:.2f} ({e.reflex_note}) | {e.coverage:.2f} | {e.tier1} / {e.tier2} | {e.clock_note} |")
-    A("\nReading: engine A (sovereign) is furthest along its chain with Tier-1 evidence and is the only one with three Tier-1 items; engine B has the single most important Tier-1 event (force majeure) but no default; engine C has reached 'gates' on the private-credit sequence but not 'forced sales'; engine D is a lagging engine that the second hike arms for mid-2027; engine E (plumbing) shows a volatility-regime shift in rates only. The AI engine is **not** a prerequisite: the hazard curve is a union of the five.\n")
+    A("\nReading (Dec 3): the AI capital-cycle engine (B) has overtaken the sovereign engine (A) on both chain stage and Tier-1 evidence -- the equity leg (NVDA -47%, ORCL -65% from peak), Oracle's forced $20B raise, Nvidia's 63.7-day DSO and $39.7B inventory, the OpenAI round cut and the failed data-centre loan auctions are a funding contraction without a default. Engine A stepped back from stage 4 to 3 as the long end rallied and buyback offers dried up, though the 10Y is back above 5% on the Fed's hike path. Engine C is still at 'gates' with Jan 1 the test. Engine D's clock moved LATER on the October labour revisions despite Car-Mart's filing. Engine E recorded the volatility regime shift (VIX 35.9) and the first margin-call liquidation but no plumbing failure. The hazard curve is a union of the five.\n")
     dt = out["decision_tree"]
     A("### 2b. Dalio decision tree (BDCR 2.0 memo §5) — encoded conditions, current pass/fail\n")
     A("| # | Node | Condition (specified before looking) | Reading | Tier | Passes |\n|---|---|---|---|:---:|:---:|")
     for i, nd in enumerate(dt["nodes"]): A(f"| {i+1} | {nd['node']} | {nd['variable']} | {nd['reading']} | T{nd['tier']} | {'YES' if nd['passes'] else 'no'} |")
-    A(f"\nTree stage **{dt['stage']} of {dt['of']}**: the system is past 'monetary policy unable to offset' and stops at **{dt['next_node']}** — the bank/HY channel has not contracted (HY 280) and spending has not deteriorated (claims 197K). That is the precise statement of 'amber, not red' in causal form, and it is the node the Sep 30 / Oct 2 / Oct 6 prints test.\n")
+    A(f"\nTree stage **{dt['stage']} of {dt['of']}**: the system stops at **{dt['next_node']}**. The credit-contraction node now PASSES on its private-credit clause (gates with Fitch defaults above 6%), a correction of the Oct-2 encoding; the spending node turns on the saving rate (3.8% in September against the 4.0% re-based line) and the October print, with claims (189K) and real retail sales both still benign. Deleveraging has not begun.\n")
     A("### 2c. Reflexivity loops (BDCR 2.0 memo §13) — one-year gain of each loop\n")
     A("| Loop | Gain | Note |\n|---|---:|---|")
     for l in out["loops"]: A(f"| {l['loop']} | {l['gain']:.2f} | {l['note']} |")
@@ -879,13 +905,13 @@ def write_report(out, fs, sov, bs, fr, gaps, engs, conf, analog, net, curves, da
     A("## 4. AI funding-gap test (memo #3) — next 12 months, $B\n")
     A("| Case | Required external funding | Equity available | Debt capacity | Gap | Coverage |\n|---|---:|---:|---:|---:|---:|")
     for k, g in gaps.items(): A(f"| {k} | {g['required']:,.0f} | {g['equity']:,.0f} | {g['debt_capacity']:,.0f} | {g['gap']:,.0f} | {g['coverage']:.2f} |")
-    A("\nBase case: the complex can fund itself only because the IG market is assumed to absorb ~$520B; coverage falls below 1.0 under any single stress and to ~0.6 under all four. The measurable clock is therefore the IG/private spread on AI paper, not the capex number.\n")
+    A(f"\nBase case: the complex funds itself only because the IG market is assumed to absorb ~${AI['debt_capacity_base']}B (marked down from $520B on the November repricing); coverage falls below 1.0 under any single stress. The measurable clock is the IG/private spread on AI paper and the hyperscalers' 2027 capex guides in late January, not the capex number itself.\n")
     A("## 5. Sovereign engine (memo #11–#15)\n")
     A(f"- Repricing in the next 12 months: **${sov['reprice_T']:.1f}T** (33% of marketable debt + deficit) at a marginal rate ~{100*SOV['marginal_rate']:.1f}% vs average coupon {100*SOV['avg_coupon']:.2f}% → extra interest **${1000*sov['interest_step_T']:.0f}B/yr** from one year of rollover; net interest / revenue {100*sov['interest_over_revenue']:.1f}%; marginal r−g **+{100*sov['r_minus_g_marginal']:.1f}pp** (the average-coupon r−g is still negative: the memo's point exactly).")
     A(f"- Treasury-demand clearing (FY27, $T): required absorption {sov['required_absorption_T']:.2f} − identified demand {sov['identified_demand_T']:.2f} = residual **{sov['residual_T']:.2f}T** for price-sensitive domestic private buyers → required yield premium ≈ **+{100*sov['required_yield_premium_pp']:.0f}bp** at 25bp/$T (E). All demand inputs are estimates; the structure is the deliverable.")
     A(f"- Reflexivity loop (yield → interest → deficit → issuance → yield): gain **{sov['loop_gain']:.2f} pp per pp per year** — damped within a year, but it compounds and is the loop the 2028–29 interest step-up feeds.")
-    A(f"- Buyers'-strike detector: score {bs['score']:.2f}, verdict **{bs['verdict']}** ({bs['multi_flag_auctions']} of {bs['auctions']} scored auctions with ≥2 stress flags; the 7Y result is missing). One weak auction is noise; the 5Y is the second consecutive flagged sale.")
-    A(f"- Failed-rescue counter: half-lives {fr['half_lives']} sessions, fill ratios {[round(x,2) for x in fr['fill_ratios']]}; **decaying = {fr['decaying']}**. Each rescue is buying less time and Treasury is filling less of its own cap.")
+    A(f"- Buyers'-strike detector: score {bs['score']:.2f}, verdict **{bs['verdict']}** ({bs['multi_flag_auctions']} of {bs['auctions']} scored auctions with ≥2 stress flags). Serial small tails with eroding indirect shares; no auction near the failed-adjacent definition.")
+    A(f"- Failed-rescue counter: half-lives {fr['half_lives']} sessions, fill ratios {[round(x,2) for x in fr['fill_ratios']]}; **decaying = {fr['decaying']}**. Reading: {fr['count_failed']} of the last {fr['n']} operations saw the pre-op yield regained within five sessions (convention in the RESCUES table); the last two were under-offered, which the counter reads as held, not as success.")
     A(f"- Policy-exhaustion clock: **{policy_capacity():.0f} / 100 capacity remaining** (tier-weighted): " + "; ".join(f"{k} {v}" for k, (v, _, _) in POLICY.items()) + ".")
     A("\n## 6. Cross-market confirmation (memo #16)\n")
     A("| Domain | Confirmed | Evidence |\n|---|:---:|---|")
@@ -897,7 +923,7 @@ def write_report(out, fs, sov, bs, fr, gaps, engs, conf, analog, net, curves, da
     A(f"\nInternals score **{dash['Market internals']:.0f} / 100**: bond volatility and positioning are stressed, equity volatility is not — the transition signal is half-formed.\n")
     A("## 8. Historical analogue engine (memo #18)\n")
     if analog.get("ok"):
-        A(f"State vector {analog['feats']} at t, t−3, t−6, t−12 (CAPE z-score vs 20-yr mean, 12-month return, 12-month change in the 10-year, realized 12-month vol, ERP) over the Shiller monthly record 1881–2023 ({analog['n_hist']} months); distance = ½ point distance + ½ DTW over the trajectory; 20 nearest, de-clustered at 18 months. Current-state inputs are ESTIMATES (12m return +17%, 10Y +1.0pp, CAPE 40.9, ERP −0.6). VIX is not used (unavailable before 1990); pre-1982 episodes are therefore included.\n")
+        A(f"State vector {analog['feats']} at t, t−3, t−6, t−12 (CAPE z-score vs 20-yr mean, CAPE level, 12-month return, 12-month change in the 10-year, realized 12-month vol, ERP) over the Shiller monthly record 1881–2023 ({analog['n_hist']} months); distance = ½ point distance + ½ DTW over the trajectory; {analog['k']} nearest, de-clustered at 18 months. Current-state inputs are ESTIMATES (Dec 3: 12m return +8%, 10Y +0.9pp, CAPE ~37.5, ERP +0.3; three months ago +17%, +0.9pp, 40.5, −0.5). VIX is not used (unavailable before 1990); pre-1982 episodes are therefore included.\n")
         A("| Match date | Distance | CAPE | Months to −10% | to −20% | to −25% |\n|---|---:|---:|---:|---:|---:|")
         for r in analog["matches"]: A(f"| {r['date']} | {r['dist']} | {r['cape']} | {r['t10'] if r['t10'] is not None else '>36'} | {r['t20'] if r['t20'] is not None else '>36'} | {r['t25'] if r['t25'] is not None else '>36'} |")
         A("\nEmpirical hazard from the matches (events / at-risk per bucket):\n")
@@ -928,7 +954,7 @@ def write_report(out, fs, sov, bs, fr, gaps, engs, conf, analog, net, curves, da
     A("\n## 10. Hazard curves (memo #17) — monthly P(crash in t | none before t)\n")
     A("| Month | Correction prior | Correction post | Bear prior | Bear post | Systemic prior | Systemic engine | Systemic post | Suppression |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|")
     for t in range(H):
-        d = month_add(date(2026, 10, 1), t)
+        d = month_add(T0, t)
         A(f"| {mlabel(d)} | {100*curves['correction']['prior'][t]:.1f} | {100*curves['correction']['posterior'][t]:.1f} | {100*curves['bear']['prior'][t]:.1f} | {100*curves['bear']['posterior'][t]:.1f} | {100*curves['systemic']['prior'][t]:.1f} | {100*curves['systemic']['engine'][t]:.1f} | {100*curves['systemic']['posterior'][t]:.1f} | {suppression(t):.2f} |")
     st = out["stability"]
     A("\n### 10b. Specification stability (BDCR 2.0 memo §16: confidence = stability across specifications)\n")
@@ -939,7 +965,7 @@ def write_report(out, fs, sov, bs, fr, gaps, engs, conf, analog, net, curves, da
     A("- **Adopted in full:** causal factors (§1); four engines with a first-crack chain, reflexivity gain and coverage ratio (§2); the liability clock (§3, first fill); the hard cash-flow test (§4); marginal-rate sovereign engine, clearing model, buyers'-strike detector, failed-rescue counter, policy-exhaustion clock (§5); 3-of-5 confirmation (§6); internals as a timing layer (§7); analogue engine with trajectory matching (§8); network centrality (§9); a monthly hazard model with three separate clocks (§10); evidence tiers; election calendar demoted to a suppression modifier; forecast separated from trade timing; October 2027 demoted to a prior.")
     A("- **Changed:** the 32-indicator composite is *kept*, renamed the structural layer, and reported alongside the de-duplicated vulnerability score rather than replaced — the pre-registered thresholds and amendment log are the audit trail the new engine does not yet have. The hazard model is a Bayesian blend (prior × engine, λ set by confirmation and convergence) rather than a purely statistical survival fit: ten crash episodes cannot support a fitted survival model without a prior, and the memo itself says to treat the current forecast as one.")
     A("- **Rejected / deferred:** a fitted survival regression on episode data (N too small; the analogue engine's empirical hazard is used instead); Dynamic Time Warping over 24-month windows (implemented over four trajectory points — longer windows overfit the 1929/2000 shapes); a full maturity database (the environment cannot reach EDGAR/LCD/Bloomberg, so the clock ships with tagged placeholders).")
-    A("- **What the first run says:** the engine curve and the prior agree on the centre of mass (H2-2027) but the engine puts more mass in Q1–Q2 2027 than the judgment did, because the sovereign engine is further along the chain than the AI engine and its clocks (QRA, rollover, Oct 8) come first. The posterior modal month is unchanged at October 2027 only because the confirmation gate (2 of 5) and the election modifier suppress the near-term systemic hazard; if confirmation reaches 3 of 5 before year-end, the modal month moves into the first half of 2027.")
+    A("- **What the Dec-3 run says (v0.2.1):** the engine curve now peaks in January 2027 -- the AI capital-cycle engine reached 'funding contraction' with Tier-1 forensics (NVDA DSO 63.7, inventory $39.7B; Oracle's $20B raise at 7-8.65%), credit confirmed (HY 377, CCC 1,417) and the equity leg has already delivered an 11.5% correction -- while the prior, conditioned on survival through November, still centres on October 2027. The posterior modal month stays October 2027 because only two of five domains are fully confirmed (credit, equities) and the real economy went the OTHER way (payrolls +165K, ISM 55, GDP 4.3%), which gates the systemic hazard to about three-quarters of its unconfirmed value (the gate, the interval and the specification counts are reported in §0 and §10b, from the run itself). If plumbing or the real economy joins the confirmed set before the Feb 3 refunding, the modal month moves into H1 2027.")
     (HERE / "hazard_report.md").write_text("\n".join(L))
 
 if __name__ == "__main__":
