@@ -380,10 +380,79 @@ def import_polls_csv(conn, path: str, source: str) -> int:
     return _finish(conn, raw_id, "polls_csv", k)
 
 
+# ------------------------------------------------------------------ Kalshi top traders (unofficial)
+KALSHI_SOCIAL = "https://api.elections.kalshi.com/v1/social"
+
+
+def kalshi_traders(conn, f, metrics=("projected_pnl", "volume"), limit=100, categories=(None, "Sports")) -> int:
+    """Leaderboard ranks + public profile metrics, snapshotted over time (diffs give daily P&L).
+    Uses Kalshi's undocumented web-app endpoints (/v1/social); they may change without notice.
+    Positions are only stored for traders who made their holdings public (most top traders hide them).
+    Money fields arrive in 1/10000 dollars."""
+    now, k, seen = time.time(), 0, set()
+    for metric in metrics:
+        for cat in categories:
+            params = {"metric_name": metric, "limit": limit}
+            if cat:
+                params["category"] = cat
+            body, raw_id = f.get_json("kalshi_social", f"{KALSHI_SOCIAL}/leaderboard", params)
+            for r in body.get("rank_list", []):
+                if r.get("is_anonymous") or not r.get("nickname"):
+                    continue
+                _obs(conn, "kalshi_social", f"rank:{metric}:{cat or 'all'}:{r['nickname']}",
+                     datetime.fromtimestamp(now, timezone.utc).isoformat(), float(r["rank"]), "rank",
+                     None, now, now, "snapshot", f"{KALSHI_SOCIAL}/leaderboard", raw_id, {"value": r.get("value")})
+                seen.add(r["nickname"])
+                k += 1
+            _finish(conn, raw_id, "kalshi_leaderboard", 0)
+    for nick in sorted(seen):
+        body, raw_id = f.get_json("kalshi_social", f"{KALSHI_SOCIAL}/profile/metrics", {"nickname": nick})
+        m = body.get("metrics") or {}
+        stamp = datetime.fromtimestamp(now, timezone.utc).isoformat()
+        for key, scale, unit in (("pnl", 1e-4, "USD"), ("dollars_traded", 1e-4, "USD"),
+                                 ("volume", 1.0, "contracts"), ("num_markets_traded", 1.0, "markets")):
+            if m.get(key) is not None:
+                k += _obs(conn, "kalshi_social", f"{nick}:{key}", stamp, float(m[key]) * scale, unit, None, now, now,
+                          "snapshot", f"{KALSHI_SOCIAL}/profile/metrics", raw_id)
+        _finish(conn, raw_id, "kalshi_trader_metrics", 0)
+        body, raw_id = f.get_json("kalshi_social", f"{KALSHI_SOCIAL}/profile/holdings", {"nickname": nick, "limit": 100})
+        for h in body.get("holdings") or []:
+            _doc(conn, "kalshi_social", f"{nick}:{h.get('market_ticker') or h.get('ticker')}:{int(now)}", "holding",
+                 nick, None, None, now, raw_id, h)
+            k += 1
+        _finish(conn, raw_id, "kalshi_trader_holdings", 0)
+    return k
+
+
+def trader_profiles(conn) -> list[dict]:
+    """Latest metrics per trader with return-on-turnover: the market-maker vs directional tell."""
+    rows = conn.execute("""SELECT series_id, value FROM ext_observations o WHERE source='kalshi_social'
+        AND series_id NOT LIKE 'rank:%' AND available_at=(SELECT MAX(available_at) FROM ext_observations
+        WHERE source='kalshi_social' AND series_id=o.series_id)""").fetchall()
+    by: dict = {}
+    for r in rows:
+        nick, key = r["series_id"].rsplit(":", 1)
+        by.setdefault(nick, {"trader": nick})[key] = r["value"]
+    out = []
+    for p in by.values():
+        if p.get("dollars_traded"):
+            p["return_on_turnover"] = p.get("pnl", 0) / p["dollars_traded"]
+        if p.get("num_markets_traded") and p.get("dollars_traded"):
+            p["dollars_per_market"] = p["dollars_traded"] / p["num_markets_traded"]
+        if (p.get("num_markets_traded") or 0) > 20000 or (p.get("return_on_turnover") or 1) < 0.015:
+            p["style"] = "market maker / high-frequency"
+        elif p.get("dollars_traded"):
+            p["style"] = "directional"
+        else:
+            p["style"] = "unknown (turnover hidden)"
+        out.append(p)
+    return sorted(out, key=lambda p: -(p.get("pnl") or 0))
+
+
 REGISTRY = {
     "nws_obs": nws_observations, "nws_fcst": nws_forecasts, "bls": bls, "fred": fred, "fed": fed,
     "sec": sec_filings, "coinbase": coinbase, "gdelt": gdelt, "espn": espn_scores,
-    "manifold": manifold, "polymarket": polymarket, "sportsbooks": sportsbooks,
+    "manifold": manifold, "polymarket": polymarket, "sportsbooks": sportsbooks, "kalshi_traders": kalshi_traders,
 }
 DEFAULT_RUN = ["nws_obs", "nws_fcst", "bls", "fed", "sec", "coinbase", "espn", "manifold", "polymarket",
-               "sportsbooks", "gdelt"]
+               "sportsbooks", "kalshi_traders", "gdelt"]
