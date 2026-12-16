@@ -1,0 +1,5 @@
+__pycache__/
+*.db
+*.db-wal
+*.db-shm
+apex_dashboard.html
