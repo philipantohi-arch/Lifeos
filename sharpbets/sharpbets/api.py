@@ -161,9 +161,14 @@ class Client:
 
     def price_history(self, token_id: str, *, interval: str | None = None, start_ts: int | None = None,
                       end_ts: int | None = None, fidelity: int = 60, ttl: float = 300) -> list[dict]:
-        params = {"market": token_id, "interval": interval, "startTs": start_ts, "endTs": end_ts,
-                  "fidelity": fidelity}
-        return self.get(CLOB, "/prices-history", params, ttl=ttl).get("history", [])
+        """Price series as [{"t": unix_ts, "p": price}], oldest first. `fidelity` is in minutes.
+
+        Uses Data API v2 (the CLOB /prices-history endpoint was retired in Dec 2026 with HTTP 410).
+        """
+        params = {"token_id": token_id, "interval": interval, "start": start_ts, "end": end_ts,
+                  "bucket_seconds": int(fidelity * 60)}
+        rows = self.get(DATA, "/prices-history", params, ttl=ttl).get("data", [])
+        return sorted(({"t": int(r["timestamp"]), "p": float(r["price"])} for r in rows), key=lambda r: r["t"])
 
     def fee_rate(self, token_id: str) -> float:
         try:

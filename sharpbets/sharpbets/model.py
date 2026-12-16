@@ -411,8 +411,11 @@ def analyze_market(client: Client, m: dict, roster: dict[str, WalletSkill], cal:
         a.skipped = "price outside tradable band"
         return a
 
-    hist = client.price_history(tokens[0], start_ts=int(time.time() - 86400), end_ts=int(time.time()),
-                                fidelity=30, ttl=120)
+    try:
+        hist = client.price_history(tokens[0], start_ts=int(time.time() - 86400), end_ts=int(time.time()),
+                                    fidelity=30, ttl=120)
+    except Exception:  # price history only feeds the line-move signals; don't lose the whole market
+        hist = []
     dp0 = (mid0 - float(hist[0]["p"])) if hist else 0.0
 
     tickets, smart_trades, n1, money, money_top = flow_features(client.trades(m["conditionId"]), tokens,

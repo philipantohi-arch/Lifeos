@@ -97,15 +97,19 @@ def _analyses(args, client, markets) -> tuple[list[Analysis], object]:
     roster = build_roster(client, top=args.top, category=args.category)
     print(f"  {sum(w.skill > 0 for w in roster.values())} wallets with proven skill")
     cfg = _cfg(args)
-    out = []
+    out, errors = [], []
     for i, m in enumerate(markets, 1):
         print(f"\r  analyzing markets {i}/{len(markets)}", end="", flush=True)
         try:
             out.append(analyze_market(client, m, roster, cal, cfg))
         except Exception as e:
+            errors.append(f"{m.get('slug')}: {e}")
             if args.verbose:
                 print(f"\n  skip {m.get('slug')}: {e}")
     print()
+    if errors:
+        # Never fail silently: a broken data source must not look like "no edge tonight".
+        print(f"! {len(errors)}/{len(markets)} markets failed to analyze. First error: {errors[0][:300]}")
     return out, cfg
 
 
