@@ -90,11 +90,11 @@ def line_chart(series: dict[str, list[tuple[float, float, str]]], x_label: str, 
     y0, y1 = y0 - pad, y1 + pad
     X = lambda x: ml + (x - x0) / (x1 - x0) * (w - ml - mr)
     Y = lambda y: h - mb - (y - y0) / (y1 - y0) * (h - mt - mb)
-    out = [f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="{esc(y_label)} by {esc(x_label)}">']
+    out = [f'<svg viewBox="0 0 {w} {h}" width="100%" style="max-width:{w*1.15:.0f}px" role="img" aria-label="{esc(y_label)} by {esc(x_label)}">']
     for i in range(5):
         yv = y0 + (y1 - y0) * i / 4
         out.append(f'<line class="axis" x1="{ml}" x2="{w-mr}" y1="{Y(yv):.1f}" y2="{Y(yv):.1f}"/>'
-                   f'<text x="{ml-6}" y="{Y(yv)+4:.1f}" text-anchor="end">{yv:.3g}</text>')
+                   f'<text x="{ml-6}" y="{Y(yv)+4:.1f}" text-anchor="end">{_tick(yv, y1 - y0)}</text>')
     for xv in x_ticks or [x0 + (x1 - x0) * i / 4 for i in range(5)]:
         out.append(f'<text x="{X(xv):.1f}" y="{h-mb+16}" text-anchor="middle">{esc(x_fmt(xv) if x_fmt else f"{xv:.3g}")}</text>')
     out.append(f'<text x="{(ml+w-mr)/2}" y="{h-4}" text-anchor="middle">{esc(x_label)}</text>')
@@ -120,7 +120,7 @@ def bars(rows: list[tuple[str, float, str]], w=520, fmt_v=lambda v: f"{v:.4f}") 
     bh, gap, ml = 18, 8, 150
     h = len(rows) * (bh + gap) + 4
     vmax = max(r[1] for r in rows) or 1
-    out = [f'<svg viewBox="0 0 {w} {h}" width="100%" role="img">']
+    out = [f'<svg viewBox="0 0 {w} {h}" width="100%" style="max-width:{w*1.15:.0f}px" role="img">']
     for i, (label, v, t) in enumerate(rows):
         y = i * (bh + gap)
         bw = max(2, (w - ml - 70) * v / vmax)
@@ -130,6 +130,12 @@ def bars(rows: list[tuple[str, float, str]], w=520, fmt_v=lambda v: f"{v:.4f}") 
                    f'<rect class="hit" x="0" y="{y}" width="{w}" height="{bh}" data-tip="{esc(t)}"/>')
     out.append("</svg>")
     return "".join(out)
+
+
+def _tick(v: float, span: float) -> str:
+    d = 0 if span >= 5 else 2 if span >= .05 else 3 if span >= .005 else 4
+    s = f"{v:.{d}f}"
+    return "0" if float(s) == 0 else s
 
 
 def legend(names: list[str]) -> str:
@@ -198,7 +204,9 @@ def build(conn, out_path: str) -> str:
     parts.append("<h2>Forecasting accuracy</h2><p class=sub>Resolved forecasts only. Brier: lower is better; "
                  "skill &gt; 0 means better than the exchange price at the same moment.</p>")
     cal = {}
-    for model, ver in sorted({(r["model"], r["version"]) for r in acc["by_model"]})[:3]:
+    shown = [mv for mv in sorted({(r["model"], r["version"]) for r in acc["by_model"]}) if mv[1].endswith("h6")][:3] \
+        or sorted({(r["model"], r["version"]) for r in acc["by_model"]})[:3]
+    for model, ver in shown:
         bins = research.calibration(conn, model, ver)["all"] if research.calibration(conn, model, ver) else []
         cal[f"{model} v{ver}"] = [(b["mean_prob"], b["freq"], f"forecast {b['mean_prob']:.2f} → won {b['freq']:.2f}"
                                    f"<br>n={b['n']:,} (95% CI {b['ci_lo']:.2f}–{b['ci_hi']:.2f})") for b in bins]
@@ -222,14 +230,17 @@ def build(conn, out_path: str) -> str:
                 r["improvement"], r["reading"]] for c, r in (cs.get("by_category") or {}).items()]
     cat_rows = [[r["key"], r["model"], r["version"], r["n"], r["brier"], r["market_brier"], r["brier_skill_vs_market"]]
                 for r in acc["by_category"]]
+    vers = sorted({r["version"] for r in acc["by_category"] if r["model"] == "market_mid"})
+    main_ver = "1:h6" if "1:h6" in vers else (vers[0] if vers else None)
     bar_rows = [(r["key"], r["brier"], f"{r['key']}<br>Brier {r['brier']:.4f}, n={r['n']:,}")
-                for r in acc["by_category"] if r["model"] == "market_mid" and r["n"] >= 30]
+                for r in acc["by_category"] if r["model"] == "market_mid" and r["version"] == main_ver and r["n"] >= 30]
     parts.append('<div class="grid2">' +
-                 card("Exchange accuracy by category", "Brier score of the Kalshi mid-price (lower is better).",
+                 card("Exchange accuracy by category", f"Brier score of the Kalshi mid-price {esc((main_ver or '').split(':h')[-1])}h "
+                      "before scheduled expiry (lower is better).",
                       bars(sorted(bar_rows, key=lambda r: r[1])), table(
                           ["Category", "Model", "Version", "n", "Brier", "Market Brier", "Skill"], cat_rows)) +
-                 card("Price-bias test (out of sample)", "slope &gt; 1: favourites under-priced; &lt; 1: longshots "
-                      "over-priced... the reverse. Improvement = Brier gained on unseen data.",
+                 card("Price-bias test (out of sample)", "Logit slope of outcomes on price. Above 1: favourites under-priced. Below 1: favourites "
+                      "over-priced (longshots under-priced). Gain = Brier improvement on unseen later data.",
                       table(["Category", "Train", "Test", "Slope", "SE", "Mkt Brier", "Recal Brier", "Gain", "Reading"],
                             cs_rows) if cs_rows else f'<div class="empty">{esc(cs.get("note", "Not enough data yet."))}</div>')
                  + "</div>")
@@ -294,10 +305,14 @@ def build(conn, out_path: str) -> str:
             (x, r["brier_skill_vs_market"], f"{r['key']}<br>skill {r['brier_skill_vs_market']:+.4f}, n={r['n']:,}"))
     monthly = dict(list(monthly.items())[:3])
     xs = sorted({p[0] for v in monthly.values() for p in v})
+    if len(xs) < 2:
+        monthly = {}
     ticks = xs[:: max(1, len(xs) // 6)] if xs else None
     parts.append(card("Brier skill by month", "Walk-forward: each month's model is fit only on earlier outcomes.",
-                      legend(list(monthly)) + line_chart(monthly, "month", "skill", x_ticks=ticks,
-                                                         x_fmt=lambda v: datetime.fromtimestamp(v, timezone.utc).strftime("%b %y")),
+                      (legend(list(monthly)) if monthly else '<div class="empty">Needs at least two months of resolved '
+                       'walk-forward forecasts; keeps filling in as backfill and live capture continue.</div>') +
+                      (line_chart(monthly, "month", "skill", x_ticks=ticks,
+                                                         x_fmt=lambda v: datetime.fromtimestamp(v, timezone.utc).strftime("%b %y")) if monthly else ""),
                       table(["Model", "Month", "Skill"], [[k, t.split("<br>")[0], y] for k, v in monthly.items()
                                                           for _, y, t in v])))
     parts.append(f'</main><div id="tip"></div><script>{JS}</script></body></html>')

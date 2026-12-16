@@ -88,6 +88,7 @@ def main(argv=None):
         print(f"database ready: {args.db}")
     elif args.cmd == "backfill":
         from . import ingest_kalshi as ik
+        print(f"historical cutoff: {k.cutoff()}")  # stored raw; drives the live/historical partition split
         if args.what == "series":
             ik.backfill_series(conn, k)
         elif args.what == "markets":
